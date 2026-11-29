@@ -55,6 +55,12 @@ export type { GonePlayerTrackerOptions } from "./gone-tracker.ts";
 
 export { createTabletopSession, parseCursorPresence, parseTabletopWireMsg } from "./session.ts";
 export type {
+  NetConnectionStatus,
+  NetErrorLike,
+  NetHostSessionLike,
+  NetPeerInfo,
+  NetSessionEvents,
+  NetSessionLike,
   TabletopSession,
   TabletopSessionConfig,
   TabletopSessionSnapshot,

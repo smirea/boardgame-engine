@@ -2,13 +2,8 @@
   import { T, useThrelte } from "@threlte/core";
   import { onDestroy } from "svelte";
   import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
-  import type { Point2D, Stroke } from "../core/sketch.ts";
-
-  export type DrawingLayer3D = {
-    id: string;
-    color: string;
-    strokes: readonly Stroke[];
-  };
+  import type { Point2D } from "../core/sketch.ts";
+  import type { DrawingLayer3D } from "./types.ts";
 
   type Props = {
     drawings: readonly DrawingLayer3D[];

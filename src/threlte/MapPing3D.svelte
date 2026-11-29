@@ -4,16 +4,7 @@
   import { onMount } from "svelte";
   import type { Mesh, MeshBasicMaterial } from "three";
   import { inkOn } from "../core/tokens.ts";
-
-  export type MapPing3DView = {
-    id: string;
-    x: number;
-    y: number;
-    color: string;
-    name: string | null;
-    createdAt: number;
-    duration: number;
-  };
+  import type { MapPing3DView } from "./types.ts";
 
   type Props = {
     ping: MapPing3DView;

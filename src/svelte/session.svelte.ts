@@ -1,7 +1,11 @@
-import type { ConnectionStatus, PeerInfo } from "@stefan.inc/game-networking";
 import type { TrackedCursor } from "../browser/cursors.ts";
 import { createTabletopSession } from "../browser/session.ts";
-import type { TabletopSession, TabletopSessionConfig } from "../browser/session.ts";
+import type {
+  NetConnectionStatus,
+  NetPeerInfo,
+  TabletopSession,
+  TabletopSessionConfig,
+} from "../browser/session.ts";
 import type { CursorPresence, MapPing, Point2D, Stroke, UiPing } from "../core/sketch.ts";
 import type { StackFrame } from "../core/stack.ts";
 
@@ -12,10 +16,11 @@ export class SvelteTabletopSession<
   Frame extends StackFrame = StackFrame,
   Ev = unknown,
   Cue = unknown,
+  PeerIdT extends string = string,
 > {
   state = $state.raw<State | null>(null);
-  status = $state<ConnectionStatus>("connecting");
-  peers = $state.raw<readonly PeerInfo[]>([]);
+  status = $state<NetConnectionStatus>("connecting");
+  peers = $state.raw<readonly NetPeerInfo[]>([]);
   cursors = $state.raw<Readonly<Record<string, TrackedCursor>>>({});
   drawings = $state.raw<Readonly<Record<string, readonly Stroke[]>>>({});
   pings = $state.raw<readonly MapPing[]>([]);
@@ -27,7 +32,7 @@ export class SvelteTabletopSession<
   readonly session: TabletopSession<State, Save, Cmd, Frame, Ev, Cue>;
   readonly #unsub: () => void;
 
-  constructor(config: TabletopSessionConfig<State, Save, Cmd, Frame, Ev, Cue>) {
+  constructor(config: TabletopSessionConfig<State, Save, Cmd, Frame, Ev, Cue, PeerIdT>) {
     this.session = createTabletopSession(config);
     this.#sync();
     this.#unsub = this.session.subscribe(() => this.#sync());

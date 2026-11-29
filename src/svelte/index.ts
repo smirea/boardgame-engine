@@ -25,13 +25,15 @@ export type { CueRunContext } from "./cue-sequencer.svelte.ts";
 
 export { SvelteTabletopSession } from "./session.svelte.ts";
 
+export { DEFAULT_REPLAY_KEYS, REPLAY_SPEEDS } from "../core/replay.ts";
+export type { DrawingLayer2D, MapPing2D, RemoteCursor2D } from "./types.ts";
+
 export { default as Beacon } from "./Beacon.svelte";
 export { default as DeckPile } from "./DeckPile.svelte";
 export { default as HandFan } from "./HandFan.svelte";
-export { default as ReplayTransport, DEFAULT_REPLAY_KEYS, REPLAY_SPEEDS } from "./ReplayTransport.svelte";
+export { default as ReplayTransport } from "./ReplayTransport.svelte";
 export { default as Scrim } from "./Scrim.svelte";
 export { default as SketchOverlay2D } from "./SketchOverlay2D.svelte";
-export type { DrawingLayer2D, MapPing2D, RemoteCursor2D } from "./SketchOverlay2D.svelte";
 export { default as TurnInterlude } from "./TurnInterlude.svelte";
 export { default as UiPings } from "./UiPings.svelte";
 export { default as VoteButton } from "./VoteButton.svelte";

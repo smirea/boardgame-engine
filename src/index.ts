@@ -71,8 +71,10 @@ export {
   attachNotesToFrames,
   bubblesAt,
   DEFAULT_NOTE_LINGER,
+  DEFAULT_REPLAY_KEYS,
   dwellAt,
   formatReplayClock,
+  REPLAY_SPEEDS,
   saidAt,
 } from "./core/replay.ts";
 export type { ReplayMarker, SaidNote } from "./core/replay.ts";

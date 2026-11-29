@@ -1,21 +1,6 @@
-<script lang="ts" module>
-  export const REPLAY_SPEEDS = [0.5, 1, 2, 4, 8] as const;
-
-  export const DEFAULT_REPLAY_KEYS: readonly [string, string][] = [
-    ["Space", "Play or pause"],
-    ["← →", "Step back or forward"],
-    ["↑ ↓", "Previous or next turn"],
-    ["[ ]", "Previous or next event"],
-    ["S", "Change speed"],
-    ["B", "Show or hide bubbles"],
-    ["T", "Show or hide the side panel"],
-    ["Home End", "Start or end"],
-    ["?", "Show these keys"],
-  ];
-</script>
-
 <script lang="ts">
   import { fade } from "svelte/transition";
+  import { DEFAULT_REPLAY_KEYS } from "../core/replay.ts";
   import type { ReplayMarker } from "../core/replay.ts";
 
   type Props = {

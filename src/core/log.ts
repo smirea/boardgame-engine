@@ -3,6 +3,8 @@ export type LogEntryBase = {
   readonly t: string;
 };
 
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
 export function nextLogSeq(log: readonly { readonly seq: number }[]): number {
   const last = log[log.length - 1];
   return last ? last.seq + 1 : 0;
@@ -10,9 +12,10 @@ export function nextLogSeq(log: readonly { readonly seq: number }[]): number {
 
 export function appendLog<E extends LogEntryBase>(
   log: E[],
-  entry: Omit<E, "seq">,
+  entry: DistributiveOmit<E, "seq">,
+  seq: number = nextLogSeq(log),
 ): E {
-  const full = { ...entry, seq: nextLogSeq(log) } as E;
+  const full = { ...entry, seq } as E;
   log.push(full);
   return full;
 }

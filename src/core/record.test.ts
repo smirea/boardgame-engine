@@ -5,7 +5,9 @@ import { assertInt, createSaveCodec, exactKeys, SaveError } from "./save.ts";
 import { createStackEngine } from "./stack.ts";
 
 type Frame = { readonly t: "wait" };
-type Entry = { readonly seq: number; readonly t: "inc"; readonly delta: number };
+type Entry =
+  | { readonly seq: number; readonly t: "inc"; readonly delta: number }
+  | { readonly seq: number; readonly t: "note"; readonly text: string };
 type State = { stack: Frame[]; count: number; log: Entry[] };
 type Cmd = { type: "INC"; delta: number };
 
@@ -43,6 +45,16 @@ describe("recording, save codec, and log watch", () => {
     const replayed = replayRecording(engine, recording);
     expect(replayed.stepCount).toBe(3);
     expect(replayed.state.count).toBe(10);
+
+    const wrapped = startRecording<{ version: 2; world: State }, Cmd>(
+      { version: 2, world: initial },
+      { id: "g2", startedAt: 100 },
+    );
+    wrapped.steps = recording.steps;
+    const replayedWrapped = replayRecording(engine, wrapped, {
+      toState: (save) => save.world,
+    });
+    expect(replayedWrapped.state.count).toBe(10);
   });
 
   test("createSaveCodec migrates older save versions and rejects corrupted shapes or broken invariants", () => {

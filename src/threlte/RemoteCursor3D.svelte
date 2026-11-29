@@ -3,17 +3,8 @@
   import { HTML } from "@threlte/extras";
   import { untrack } from "svelte";
   import { Spring } from "svelte/motion";
-  import type { CursorTool } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
-
-  export type RemoteCursor3DView = {
-    id: string;
-    x: number;
-    y: number;
-    color: string;
-    name: string;
-    tool?: CursorTool;
-  };
+  import type { RemoteCursor3DView } from "./types.ts";
 
   type Props = {
     cursor: RemoteCursor3DView;

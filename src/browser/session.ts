@@ -1,10 +1,3 @@
-import type {
-  ConnectionStatus,
-  HostSession,
-  PeerId,
-  PeerInfo,
-  Session,
-} from "@stefan.inc/game-networking";
 import { createDebugController } from "../core/debug.ts";
 import type { DebugController, DebugStorage } from "../core/debug.ts";
 import { parseRecording, recordStep, startRecording } from "../core/record.ts";
@@ -25,6 +18,58 @@ import type {
 import type { StackFrame, StackTransition } from "../core/stack.ts";
 import { CursorTracker } from "./cursors.ts";
 import type { TrackedCursor } from "./cursors.ts";
+
+// Structurally compatible with `@stefan.inc/game-networking`'s `Session` and `HostSession`
+// without requiring it to be installed in offline-only games.
+export type NetConnectionStatus = "connecting" | "connected" | "reconnecting" | "closed";
+
+export type NetPeerInfo<PeerIdT extends string = string> = {
+  readonly id: PeerIdT;
+  readonly name: string;
+  readonly connected: boolean;
+};
+
+export type NetErrorLike = {
+  readonly code: string;
+  readonly message: string;
+  readonly fatal: boolean;
+};
+
+export type NetSessionEvents<Msg, Presence, State, PeerIdT extends string = string> = {
+  message: (msg: Msg, from: PeerIdT) => void;
+  presence: (presence: Presence, from: PeerIdT) => void;
+  peers: (peers: readonly NetPeerInfo<PeerIdT>[]) => void;
+  state: (state: State) => void;
+  status: (status: NetConnectionStatus) => void;
+  error: (error: NetErrorLike) => void;
+};
+
+export interface NetSessionLike<Msg, Presence, State = unknown, PeerIdT extends string = string> {
+  readonly role: "host" | "peer";
+  readonly selfId: PeerIdT;
+  readonly room: string;
+  readonly status: NetConnectionStatus;
+  readonly peers: readonly NetPeerInfo<PeerIdT>[];
+  readonly state: State | undefined;
+  readonly version: number;
+  send(msg: Msg, to?: PeerIdT | { except: PeerIdT }): boolean;
+  sendPresence(presence: Presence): void;
+  on<E extends keyof NetSessionEvents<Msg, Presence, State, PeerIdT>>(
+    event: E,
+    handler: NetSessionEvents<Msg, Presence, State, PeerIdT>[E],
+  ): () => void;
+  close(): void;
+}
+
+export interface NetHostSessionLike<
+  Msg,
+  Presence,
+  State = unknown,
+  PeerIdT extends string = string,
+> extends NetSessionLike<Msg, Presence, State, PeerIdT> {
+  readonly role: "host";
+  setState(state: State): void;
+}
 
 export type TabletopWireMsg<Cmd, State> =
   | { t: "command"; command: Cmd }
@@ -63,8 +108,8 @@ export { parseCursorPresence };
 
 export type TabletopSessionSnapshot<State> = {
   readonly state: State | null;
-  readonly status: ConnectionStatus;
-  readonly peers: readonly PeerInfo[];
+  readonly status: NetConnectionStatus;
+  readonly peers: readonly NetPeerInfo[];
   readonly cursors: Readonly<Record<string, TrackedCursor>>;
   readonly drawings: Readonly<Record<string, readonly Stroke[]>>;
   readonly pings: readonly MapPing[];
@@ -81,11 +126,12 @@ export type TabletopSessionConfig<
   Frame extends StackFrame = StackFrame,
   Ev = unknown,
   Cue = unknown,
+  PeerIdT extends string = string,
 > = {
   selfId: string;
   isHost: boolean;
-  net: Session<TabletopWireMsg<Cmd, State>, CursorPresence, State>;
-  hostNet?: HostSession<TabletopWireMsg<Cmd, State>, CursorPresence, State>;
+  net: NetSessionLike<TabletopWireMsg<Cmd, State>, CursorPresence, State, PeerIdT>;
+  hostNet?: NetHostSessionLike<TabletopWireMsg<Cmd, State>, CursorPresence, State, PeerIdT>;
   initialState?: State | null;
   explain: (state: State, cmd: Cmd) => string | null;
   applyOnHost?: (
@@ -152,15 +198,16 @@ export function createTabletopSession<
   Frame extends StackFrame = StackFrame,
   Ev = unknown,
   Cue = unknown,
+  PeerIdT extends string = string,
 >(
-  config: TabletopSessionConfig<State, Save, Cmd, Frame, Ev, Cue>,
+  config: TabletopSessionConfig<State, Save, Cmd, Frame, Ev, Cue, PeerIdT>,
 ): TabletopSession<State, Save, Cmd, Frame, Ev, Cue> {
   const drawingsDebounceMs = config.drawingsSaveDebounceMs ?? 1000;
   const recordAskTimeoutMs = config.recordAskTimeoutMs ?? 30_000;
 
   let currentState: State | null = config.initialState ?? null;
-  let status: ConnectionStatus = config.net.status;
-  let peers: PeerInfo[] = [];
+  let status: NetConnectionStatus = config.net.status;
+  let peers: readonly NetPeerInfo[] = [];
   let notice: { text: string; at: number } | null = null;
   let fatal: string | null = null;
   let replaced = false;
@@ -317,7 +364,7 @@ export function createTabletopSession<
     emit();
   });
 
-  const unsubMessage = config.net.on("message", (msg, from: PeerId) => {
+  const unsubMessage = config.net.on("message", (msg, from) => {
     switch (msg.t) {
       case "draw-ask":
         if (!config.isHost) return;

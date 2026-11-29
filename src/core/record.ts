@@ -112,8 +112,44 @@ export function replayRecording<
     onStep?: (index: number, command: Cmd, state: State) => void;
     phaseOf?: (state: State) => string;
   },
+): { state: State; stepCount: number };
+export function replayRecording<
+  State,
+  Frame extends StackFrame,
+  Cmd,
+  Ev,
+  Cue,
+  Initial,
+  Meta = Record<string, unknown>,
+>(
+  engine: StackEngine<State, Frame, Cmd, Ev, Cue>,
+  recording: GameRecording<Initial, Cmd, Meta>,
+  options: {
+    toState: (initial: Initial) => State;
+    onStep?: (index: number, command: Cmd, state: State) => void;
+    phaseOf?: (state: State) => string;
+  },
+): { state: State; stepCount: number };
+export function replayRecording<
+  State,
+  Frame extends StackFrame,
+  Cmd,
+  Ev,
+  Cue,
+  Initial = State,
+  Meta = Record<string, unknown>,
+>(
+  engine: StackEngine<State, Frame, Cmd, Ev, Cue>,
+  recording: GameRecording<Initial, Cmd, Meta>,
+  options?: {
+    toState?: (initial: Initial) => State;
+    onStep?: (index: number, command: Cmd, state: State) => void;
+    phaseOf?: (state: State) => string;
+  },
 ): { state: State; stepCount: number } {
-  const session = engine.createSession(JSON.parse(JSON.stringify(recording.initial)) as State);
+  const cloned = JSON.parse(JSON.stringify(recording.initial)) as Initial;
+  const initialState = options?.toState ? options.toState(cloned) : (cloned as unknown as State);
+  const session = engine.createSession(initialState);
   let executed = 0;
   for (const step of recording.steps) {
     if (step.command === null) continue;

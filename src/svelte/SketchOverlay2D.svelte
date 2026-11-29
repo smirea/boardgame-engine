@@ -1,32 +1,7 @@
 <script lang="ts">
-  import type { CursorTool, Point2D, Stroke } from "../core/sketch.ts";
+  import type { Point2D } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
-
-  export type DrawingLayer2D = {
-    id: string;
-    color: string;
-    strokes: readonly Stroke[];
-  };
-
-  export type MapPing2D = {
-    id: string;
-    x: number;
-    y: number;
-    color: string;
-    name: string | null;
-    createdAt: number;
-    duration: number;
-  };
-
-  export type RemoteCursor2D = {
-    id: string;
-    x: number;
-    y: number;
-    color: string;
-    name: string;
-    tool?: CursorTool;
-    resting?: boolean;
-  };
+  import type { DrawingLayer2D, MapPing2D, RemoteCursor2D } from "./types.ts";
 
   type Props = {
     viewBox: string;

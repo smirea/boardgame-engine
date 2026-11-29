@@ -1,0 +1,31 @@
+import type { Component } from "svelte";
+import type { ReplayMarker } from "../core/replay.ts";
+
+export type ReplayTransportProps = {
+  frame: number;
+  total: number;
+  turn: number;
+  clock?: string;
+  markers?: readonly ReplayMarker[];
+  markerDescriptions?: Readonly<Record<string, string>>;
+  markerColors?: Readonly<Record<string, string>>;
+  turnKind?: string;
+  playing: boolean;
+  speed: number;
+  bubbles?: boolean;
+  panel?: boolean;
+  follow?: string | null;
+  keysOpen?: boolean;
+  shortcuts?: readonly [string, string][];
+  go: (frame: number) => void;
+  onplay: () => void;
+  onspeed: () => void;
+  onturn: (direction: -1 | 1) => void;
+  onbubbles?: () => void;
+  onpanel?: () => void;
+  onkeys?: () => void;
+  onunfollow?: () => void;
+};
+
+declare const ReplayTransport: Component<ReplayTransportProps>;
+export default ReplayTransport;
