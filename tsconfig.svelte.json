@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["svelte"],
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true
+  },
+  "include": [
+    "src/index.ts",
+    "src/core/**/*",
+    "src/browser/**/*",
+    "src/three/**/*",
+    "src/svelte/**/*",
+    "src/threlte/**/*"
+  ],
+  "exclude": ["src/**/*.test.ts"]
+}

@@ -1,0 +1,39 @@
+import { $ } from "bun";
+import { env } from "node:process";
+
+const tested = env.TESTED_SHA;
+const branch = env.RELEASE_BRANCH;
+if (!tested || !branch) throw new Error("Missing TESTED_SHA or RELEASE_BRANCH");
+
+const head = (await $`git rev-parse HEAD`.text()).trim();
+if (head !== tested) {
+  console.log(
+    `${branch} is at ${head}, past the commit CI tested (${tested}). A later CI run releases what is pending.`,
+  );
+  process.exit(0);
+}
+
+const pending = (await $`git ls-files .changeset`.text())
+  .split("\n")
+  .filter((path) => /^\.changeset\/.+\.md$/.test(path));
+if (pending.length) await $`bunx changeset version`;
+
+const { name, version } = await Bun.file("package.json").json();
+const published =
+  (await $`npm view ${`${name}@${version}`} version`.nothrow().quiet().text()).trim() === version;
+if (published) console.log(`${name}@${version} is already on npm.`);
+else {
+  const publish = await $`npm publish`.nothrow();
+  if (publish.exitCode !== 0 && !/Cannot publish over/.test(publish.stderr.toString()))
+    process.exit(publish.exitCode);
+}
+
+if (pending.length) {
+  await $`git add --all .changeset package.json CHANGELOG.md`;
+  await $`git -c user.name=${"github-actions[bot]"} -c user.email=${"41898282+github-actions[bot]@users.noreply.github.com"} commit -m ${`chore(release): ${name}@${version}`}`;
+  const push = await $`git push origin ${`HEAD:${branch}`}`.nothrow();
+  if (push.exitCode !== 0)
+    console.log(
+      `${branch} moved while releasing ${version}. The next CI run on ${branch} commits the version again.`,
+    );
+}

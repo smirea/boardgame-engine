@@ -1,16 +1,36 @@
+# What this is
+
+`@stefan.inc/boardgame-engine`: shared tabletop and deterministic engine primitives extracted from Pandemic Legacy: Season 2, Pandemic Legacy: Season 0, and Ticket to Ride so new and existing browser board games share one cohesive foundation. `README.md` is the reference for what each entry point provides; keep it true when the API changes.
+
+- Keep core (`.`) 100% DOM-free and framework-free (only `immer` at runtime) so rules engines, bots, playtest harnesses, and Cloudflare Workers can import it without pulling in browser, Svelte, or Three.js types.
+- Keep optional runtime bindings cleanly separated by subpath (`./browser`, `./svelte`, `./three`, `./threlte`) with optional `peerDependencies`.
+- Add features when one of the games under `~/code` needs them, in the shape that game needs. Keep game-specific rules, copy, and art inside each game.
+
 # Stack
 
-- Runtime: Bun
-- Language: TypeScript
+- Runtime: Bun for tooling; core runs anywhere ESNext runs, browser/Svelte/Three/Threlte run in browsers
+- Language: TypeScript & Svelte 5, shipped as source with no build step
+- Runtime dependency: `immer` (core Effect Stack only)
 - Linting: Oxlint
 - Git Hooks: Lefthook
 
+# Layout
+
+- `src/index.ts` (`.`): framework-free core — Effect Stack (`stack.ts`), Mulberry32 RNG (`rng.ts`), monotonic logs & `LogWatch` (`log.ts`), JSON diff/patch/freeze/reconcile (`patch.ts`), versioned save codecs (`save.ts`), dual-mode patch+command recordings & replay pacing (`record.ts`, `replay.ts`), abstract `Deck` + `StandardDeck` / `StratifiedDeck` / `PiledDeck` (`deck.ts`), `Bag` (`bag.ts`), player turn order & corner placement (`turns.ts`), table seating & consensus voting (`table.ts`), map drawing/erasing/delta-encoding/protocol/`SketchStore` (`sketch.ts`), shared TS/CSS design tokens & contrast (`tokens.ts`), and headless `DebugController` (`debug.ts`).
+- `src/browser/index.ts` (`./browser`): DOM/Web API helpers with zero framework dependency — live CSS token readers, typed asset loader & idle preloader, `data-ping` UI hit-testing & scroll-clip resolution, frame-coalesced `CursorTracker`, Shadow-DOM-aware keyboard guards, `Covers` Escape stack, `ViewState` registry, focus-gated ambient motion (`bindWindowActivity`), element `flyTo` / FLIP helpers, idle-warmed Web Audio engine, IndexedDB replay library, `GonePlayerTracker`, and `createTabletopSession` bridging `@stefan.inc/game-networking`.
+- `src/svelte/index.ts` (`./svelte`): Svelte 5 rune controllers (`SvelteSketch`, `MapTools`, `HoverTip`, `CueSequencer`, `createSvelteAssetLoader`, `createAnnouncements`, `SvelteTabletopSession`, context helpers) and themed tabletop UI components (`Beacon`, `UiPings`, `SketchOverlay2D`, `DeckPile` with two-half riffle shuffle animation, `VoteButton`, `Scrim`, `HandFan`, `TurnInterlude`, `ReplayTransport`).
+- `src/three/index.ts` (`./three`): pure Three.js camera projection math (`fitBoard`, `focusBoard`, `screenOf`).
+- `src/threlte/index.ts` (`./threlte`): demand-driven Threlte frame loop (`restWhenStill`) and 3D board overlays (`Drawings3D`, `MapPing3D`, `RemoteCursor3D`).
+
 # Checks and tests
 
-- `bun run lint`, `bun run typecheck`, and `bun run test` each finish in seconds. The pre-commit hook runs all three in parallel: lint fixes on the staged files, then the type check and the whole test suite. CI runs them again with `build`, one parallel job each. `.github/CI.md` has the details.
-- Read the `tests` skill before adding, changing, or fixing a test. Tests are `*.test.ts` files beside the code they cover and run in-process under `bun test`, with no browser, server, or network. Logic worth testing lives in a plain module that imports no framework, so a test can call it directly.
-- A new check is a package script first. Add it to the hook only if it finishes in seconds, and to CI as its own entry in the `task` matrix.
+- `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run package` each finish in seconds.
+- `typecheck` checks four configurations: root `tsconfig.json`, strictest DOM-free `tsconfig.consumer.json` on `.`, strictest DOM `tsconfig.browser.json` on `./browser` and `./three`, and `svelte-check-native` on `./svelte` and `./threlte`.
+- Read the `tests` skill before adding, changing, or fixing a test. Tests live beside the code they cover as `*.test.ts` and run in-process under `bun test` in milliseconds with no browser, server, network, or real clock.
 
-# README
+# Releases
 
-- `README.md` starts as the scaffold's placeholder. Once the project takes shape, rewrite it for this project and keep it short.
+- `@stefan.inc/boardgame-engine` ships its TypeScript and Svelte source with no build step: `exports` points at `src`, and `files` publishes `src` without tests, beside `README.md`, `CHANGELOG.md`, and `LICENSE`. `bun run package` fails when the tarball holds anything else.
+- A change to `src` (tests aside) or `package.json` adds a changeset in the same change: `.changeset/<short-name>.md`, with `'@stefan.inc/boardgame-engine': patch`, `minor`, or `major` as its front matter and a concise changelog note. The PR check and pre-push hook fail without one.
+- Never publish a major version without asking the maintainer to confirm first. Until `1.0.0`, breaking changes are `minor`.
+- Every push to `master` whose CI passes runs `.github/workflows/release.yml`, which versions, publishes via npm trusted publishing, and commits the version back to `master`.

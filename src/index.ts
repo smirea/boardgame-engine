@@ -1,1 +1,206 @@
-console.log("Hello, boardgame-engine!");
+export {
+  createRng,
+  hashSeed,
+  nextBool,
+  nextFloat,
+  nextInt,
+  pickOne,
+  shuffle,
+  weightedPick,
+} from "./core/rng.ts";
+export type { RngState } from "./core/rng.ts";
+
+export {
+  createStackEngine,
+  emitFrames,
+  findFrameTopDown,
+  hasFrame,
+  peekFrame,
+  popFrame,
+  popUndo,
+  pushSequence,
+  pushUndo,
+  resolveStack,
+  stackFromSequence,
+  withFrameScope,
+} from "./core/stack.ts";
+export type {
+  ResolveStackOptions,
+  StackEngine,
+  StackEngineConfig,
+  StackFrame,
+  StackListener,
+  StackSession,
+  StackStepResult,
+  StackTransition,
+  UndoableState,
+} from "./core/stack.ts";
+
+export { appendLog, entriesSince, LogWatch, nextLogSeq } from "./core/log.ts";
+export type { LogEntryBase } from "./core/log.ts";
+
+export { applyPatches, diff, frozen, jsonEqual, reconcile, reconciler } from "./core/patch.ts";
+export type { Patch } from "./core/patch.ts";
+
+export {
+  assertArray,
+  assertBoolean,
+  assertInt,
+  assertNumber,
+  assertOneOf,
+  assertString,
+  createSaveCodec,
+  exactKeys,
+  failSave,
+  isRecord,
+  SaveError,
+} from "./core/save.ts";
+export type { SaveCodec, SaveCodecConfig, SaveEnvelope } from "./core/save.ts";
+
+export {
+  addRecordNote,
+  framesOf,
+  parseRecording,
+  recordStep,
+  replayRecording,
+  startRecording,
+} from "./core/record.ts";
+export type { GameRecording, RecordedStep, RecordNote, RecordNoteKind } from "./core/record.ts";
+
+export {
+  attachNotesToFrames,
+  bubblesAt,
+  DEFAULT_NOTE_LINGER,
+  dwellAt,
+  formatReplayClock,
+  saidAt,
+} from "./core/replay.ts";
+export type { ReplayMarker, SaidNote } from "./core/replay.ts";
+
+export {
+  Deck,
+  PiledDeck,
+  piledSpecialOdds,
+  StandardDeck,
+  StratifiedDeck,
+  stratifiedDrawOdds,
+} from "./core/deck.ts";
+export type {
+  DeckPileInfo,
+  DeckState,
+  EmptyDrawPolicy,
+  PiledDeckState,
+  ShuffleEvent,
+  ShuffleKind,
+  StratifiedDeckState,
+} from "./core/deck.ts";
+
+export { Bag } from "./core/bag.ts";
+export type { BagOptions, BagState } from "./core/bag.ts";
+
+export {
+  activeSeat,
+  advanceTurn,
+  createTurnState,
+  grantExtraTurn,
+  isFinalRoundOver,
+  passSeat,
+  peekNextTurn,
+  placeSeats,
+  resetPassed,
+  reverseDirection,
+  seatOrderFrom,
+  skipNextTurn,
+  triggerFinalRound,
+} from "./core/turns.ts";
+export type { FinalRoundState, SeatCorner, TurnDirection, TurnState } from "./core/turns.ts";
+
+export {
+  addSeat,
+  allReady,
+  cancelVote,
+  castVote,
+  createTableState,
+  freeSeat,
+  isPlayerSeated,
+  joinTable,
+  leaveTable,
+  seatsOfPlayer,
+  setReady,
+  sortSeats,
+  startVote,
+  tablePlayers,
+  tableVoters,
+  takeSeat,
+  validatePlayerName,
+  voteOutcome,
+  waitingOn,
+} from "./core/table.ts";
+export type {
+  SeatedPlayer,
+  TableState,
+  TableVote,
+  VoteChoice,
+  VoteOutcome,
+  VotePolicy,
+  Voter,
+} from "./core/table.ts";
+
+export {
+  decodeStrokes,
+  DEFAULT_ERASE_FLUSH_MS,
+  DEFAULT_PEN_FLUSH_MS,
+  encodeStrokes,
+  eraseStrokesAlong,
+  eraseStrokesAt,
+  isSketchMsg,
+  parseCursorPresence,
+  parseSketchMsg,
+  PING_DURATION_MS,
+  simplifyStroke,
+  SketchStore,
+  strokeLength,
+} from "./core/sketch.ts";
+export type {
+  CursorPresence,
+  CursorTool,
+  EncodedStroke,
+  EncodedStrokeSet,
+  MapPing,
+  Point2D,
+  SketchMsg,
+  SketchScheduler,
+  SketchSnapshot,
+  SketchStoreOptions,
+  Stroke,
+  UiPing,
+} from "./core/sketch.ts";
+
+export {
+  createCssTokenBridge,
+  cssVar,
+  DEFAULT_Z_LAYERS,
+  defineTokens,
+  inkOn,
+  relativeLuminance,
+  verifyCssHasTokens,
+} from "./core/tokens.ts";
+export type {
+  CssTokenBridgeVars,
+  CssTokenMap,
+  CssVarName,
+  DefinedTokens,
+  TokenEntry,
+  TokenNames,
+  TokenTree,
+  TokenValue,
+  TokenVars,
+} from "./core/tokens.ts";
+
+export { createDebugController, createMemoryDebugStorage } from "./core/debug.ts";
+export type {
+  CheckpointEntry,
+  DebugController,
+  DebugControllerConfig,
+  DebugStorage,
+} from "./core/debug.ts";
