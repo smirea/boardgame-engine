@@ -1,21 +1,32 @@
-import type { ComponentInternals, Snippet } from "svelte";
+import type {
+  ComponentConstructorOptions,
+  ComponentInternals,
+  Snippet,
+  SvelteComponent,
+} from "svelte";
 
 export type HandFanProps<T> = {
   label: string;
   items: readonly T[];
-  keyOf: (item: T, index: number) => string | number;
-  pingOf?: (item: T, index: number) => string | undefined;
+  keyOf: (item: NoInfer<T>, index: number) => string | number;
+  pingOf?: (item: NoInfer<T>, index: number) => string | undefined;
   size?: string;
   maxAngle?: number;
   maxSpread?: number;
   testid?: string;
   onhoverchange?: (hovering: boolean) => void;
-  card: Snippet<[T, number]>;
+  card: Snippet<[NoInfer<T>, number]>;
 };
 
-declare const HandFan: <T>(
-  this: void,
-  internals: ComponentInternals,
-  props: HandFanProps<T>,
-) => Record<string, never>;
+interface HandFanComponent {
+  new <T>(
+    options: ComponentConstructorOptions<HandFanProps<T>>,
+  ): SvelteComponent<HandFanProps<T>, Record<string, never>, Record<string, never>> & {
+    $$bindings?: "";
+  };
+  <T>(this: void, internals: ComponentInternals, props: HandFanProps<T>): Record<string, never>;
+  z_$$bindings?: "";
+}
+
+declare const HandFan: HandFanComponent;
 export default HandFan;
