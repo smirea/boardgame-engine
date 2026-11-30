@@ -1,0 +1,15 @@
+# @stefan.inc/boardgame-engine
+
+## 0.1.0
+
+### Minor Changes
+
+- 3ec4b6a: First release: Effect Stack state engine, deterministic RNG, monotonic logging, JSON diff/patch/reconcile, versioned saves, dual-mode recordings & replay pacing, abstract Deck (Standard, Stratified, Piled) and Bag classes, turns & table consensus, drawing/erasing/pings/remote cursors, shared TS/CSS design tokens, asset loader/preloader, headless debug controller, and Svelte 5 / Three.js / Threlte tabletop UI primitives.
+- eab80e6: Automatically map pingable elements (`{@attach pingable(...)}`, `DeckPile`, `HandFan`, `CardSpread`, `TopTip`, `VoteButton`, `pingAttrs`, and raw `data-ping*` elements) into rich `@stefan.inc/feedback-engine` component nodes via `connectPingFeedback`, `@stefan.inc/boardgame-engine/feedback` (`setupTabletopFeedback`), and the `@stefan.inc/boardgame-engine/vite` (`boardgameFeedback`) Svelte preprocessor, and add `toFeedback()` summaries to `Deck` and `Bag`.
+- befc0c2: Extract additional tabletop primitives from Season 2 (board geometry & label/note layout, document search, tabletop keyboard/ping router, `pingAttrs`, `blockAutofill`, `downloadJson`, `measurePanels`, `ReplaySession`, `Announcements`, `HotkeysModal`, `TopTip`, `CardSpread`, `CloseButton`, `CrashScreen`, `ReplayBubble`, `ReplayCaption`, `Pop3D`/`Ring3D`/`Pulse3D`) and unify overlay view types, modal visibility detection, idle scheduling, reduced/inactive motion guards, and turn/table edge cases.
+
+### Patch Changes
+
+- fe01ce5: Ship `.svelte.d.ts` declarations for Svelte 5 and Threlte components, decouple optional `@stefan.inc/game-networking` types via structural interfaces, support discriminated union log entries in `appendLog`, and add `toState` adapter support to `replayRecording`.
+- c67400c: Fix animation pause and reduced-motion CSS selectors in `UiPings`, `SketchOverlay2D`, `DeckPile`, `Beacon`, and `Announcements`, replace Season 0-specific CSS token names with generic `--surface-paper`, `--surface-table`, `--signal-danger`, and `--signal-danger-deep` tokens, and invalidate `Drawings3D` stroke geometry caches when elevation or tube radius props change.
+- 9846ce2: Preserve generic type inference on `HandFan.svelte.d.ts` via isomorphic Svelte 5 component signature.
