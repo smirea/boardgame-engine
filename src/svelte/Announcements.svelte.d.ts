@@ -1,5 +1,5 @@
 import type { Component } from "svelte";
-import type { Banner, Toast } from "./announcement-store.svelte.ts";
+import type { Banner, Toast } from "./announcement-store.svelte.js";
 
 export type AnnouncementsProps = {
   toasts: readonly Toast[];

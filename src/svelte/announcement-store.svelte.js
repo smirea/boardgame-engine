@@ -1,24 +1,12 @@
-export type Toast = {
-  id: number;
-  text: string;
-  tone: string;
-};
-
-export type Banner = {
-  id: number;
-  title: string;
-  text: string;
-};
-
-export function createAnnouncements(options?: { defaultToastMs?: number }) {
+export function createAnnouncements(options) {
   const defaultToastMs = options?.defaultToastMs ?? 5200;
-  let toasts = $state.raw<Toast[]>([]);
-  let banner = $state.raw<Banner | null>(null);
+  let toasts = $state.raw([]);
+  let banner = $state.raw(null);
   let nextId = 1;
   let held = false;
-  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const timers = new Set();
 
-  const after = (ms: number, run: () => void) => {
+  const after = (ms, run) => {
     const timer = setTimeout(() => {
       timers.delete(timer);
       run();
@@ -33,7 +21,7 @@ export function createAnnouncements(options?: { defaultToastMs?: number }) {
     banner = null;
   }
 
-  function toast(text: string, tone = "", ms = defaultToastMs) {
+  function toast(text, tone = "", ms = defaultToastMs) {
     clearHeld();
     const id = nextId++;
     toasts = [...toasts, { id, text, tone }];
@@ -42,7 +30,7 @@ export function createAnnouncements(options?: { defaultToastMs?: number }) {
     });
   }
 
-  function raise(title: string, text: string, ms = 3200) {
+  function raise(title, text, ms = 3200) {
     clearHeld();
     const id = nextId++;
     banner = { id, title, text };
@@ -59,10 +47,7 @@ export function createAnnouncements(options?: { defaultToastMs?: number }) {
     banner = null;
   }
 
-  function restore(
-    kept: readonly { text: string; tone: string }[],
-    stamp: { title: string; text: string } | null,
-  ) {
+  function restore(kept, stamp) {
     clear();
     held = kept.length > 0 || stamp !== null;
     toasts = kept.map((entry) => ({ id: nextId++, ...entry }));

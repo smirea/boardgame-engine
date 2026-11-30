@@ -7,24 +7,24 @@ export {
   useViewState,
 } from "./context.ts";
 
-export { HoverTip } from "./hover-tip.svelte.ts";
+export { HoverTip } from "./hover-tip.svelte.js";
 
-export { MapTools } from "./map-tools.svelte.ts";
-export type { MapToolsOptions, MapToolsSink } from "./map-tools.svelte.ts";
+export { MapTools } from "./map-tools.svelte.js";
+export type { MapToolsOptions, MapToolsSink } from "./map-tools.svelte.js";
 
-export { SvelteSketch } from "./sketch.svelte.ts";
+export { SvelteSketch } from "./sketch.svelte.js";
 
-export { createSvelteAssetLoader } from "./assets.svelte.ts";
-export type { SvelteAssetLoader } from "./assets.svelte.ts";
+export { createSvelteAssetLoader } from "./assets.svelte.js";
+export type { SvelteAssetLoader } from "./assets.svelte.js";
 
-export { createAnnouncements } from "./announcement-store.svelte.ts";
-export type { Banner, Toast } from "./announcement-store.svelte.ts";
+export { createAnnouncements } from "./announcement-store.svelte.js";
+export type { Banner, Toast } from "./announcement-store.svelte.js";
 
-export { CueSequencer } from "./cue-sequencer.svelte.ts";
-export type { CueRunContext } from "./cue-sequencer.svelte.ts";
+export { CueSequencer } from "./cue-sequencer.svelte.js";
+export type { CueRunContext } from "./cue-sequencer.svelte.js";
 
-export { SvelteTabletopSession } from "./session.svelte.ts";
-export { ReplaySession } from "./replay-session.svelte.ts";
+export { SvelteTabletopSession } from "./session.svelte.js";
+export { ReplaySession } from "./replay-session.svelte.js";
 
 export { __bgeExplicitFeedback, __bgePingFeedback, pingable } from "./pingable.ts";
 export type { PingableAttachment, PingableFn } from "./pingable.ts";
@@ -44,8 +44,8 @@ export type {
   PingTargetSpec,
 } from "../browser/ping-feedback.ts";
 
-export { measurePanels } from "./panels.svelte.ts";
-export type { CoveredRect, PanelMeasureSource, PanelSides } from "./panels.svelte.ts";
+export { measurePanels } from "./panels.svelte.js";
+export type { CoveredRect, PanelMeasureSource, PanelSides } from "./panels.svelte.js";
 
 export { DEFAULT_TABLETOP_HOTKEYS } from "./hotkeys.ts";
 export type { HotkeyRow, HotkeySection } from "./hotkeys.ts";

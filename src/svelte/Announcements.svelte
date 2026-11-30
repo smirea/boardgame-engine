@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fade, fly } from "svelte/transition";
-  import type { Banner, Toast } from "./announcement-store.svelte.ts";
+  import type { Banner, Toast } from "./announcement-store.svelte.js";
 
   type Props = {
     toasts: readonly Toast[];

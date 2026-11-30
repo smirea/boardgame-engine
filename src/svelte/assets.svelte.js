@@ -1,23 +1,8 @@
 import { createAssetLoader } from "../browser/assets.ts";
-import type {
-  AssetLoader,
-  AssetManifest,
-  AssetProgress,
-  AssetStatus,
-  AssetValueOf,
-} from "../browser/assets.ts";
 
-export type SvelteAssetLoader<M extends AssetManifest> = AssetLoader<M> & {
-  readonly state: AssetProgress;
-  readonly version: number;
-};
-
-export function createSvelteAssetLoader<const M extends AssetManifest>(
-  manifest: M,
-  options?: { concurrency?: number },
-): SvelteAssetLoader<M> {
+export function createSvelteAssetLoader(manifest, options) {
   const loader = createAssetLoader(manifest, options);
-  let state = $state.raw<AssetProgress>(loader.progress());
+  let state = $state.raw(loader.progress());
   let version = $state(0);
 
   const unsub = loader.subscribe((next) => {
@@ -38,15 +23,15 @@ export function createSvelteAssetLoader<const M extends AssetManifest>(
     loadPriority: (priority) => loader.loadPriority(priority),
     loadAll: () => loader.loadAll(),
     preloadIdle: (keysOrGroup) => loader.preloadIdle(keysOrGroup),
-    get: <K extends keyof M & string>(key: K): AssetValueOf<M[K]> | undefined => {
+    get: (key) => {
       void version;
       return loader.get(key);
     },
-    status: <K extends keyof M & string>(key: K): AssetStatus => {
+    status: (key) => {
       void version;
       return loader.status(key);
     },
-    error: <K extends keyof M & string>(key: K): string | undefined => {
+    error: (key) => {
       void version;
       return loader.error(key);
     },

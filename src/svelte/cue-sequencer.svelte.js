@@ -1,47 +1,35 @@
 import { prefersReducedMotion } from "../browser/motion.ts";
 
-export type CueRunContext = {
-  readonly alive: () => boolean;
-  readonly reduceMotion: () => boolean;
-  readonly pause: (ms: number) => Promise<boolean>;
-};
-
 // Token-cancelled sequential async cue runner so undo, reconnect, or replay seek aborts stale animations cleanly.
-export class CueSequencer<Cue, View = undefined> {
+export class CueSequencer {
   #pending = $state(0);
   #token = 0;
-  #chain: Promise<void> = Promise.resolve();
-  readonly #reduceMotion: () => boolean;
-  readonly #onCancel: (() => void) | undefined;
+  #chain = Promise.resolve();
+  #reduceMotion;
+  #onCancel;
 
-  constructor(options?: { reduceMotion?: () => boolean; onCancel?: () => void }) {
+  constructor(options) {
     this.#reduceMotion = options?.reduceMotion ?? prefersReducedMotion;
     this.#onCancel = options?.onCancel;
   }
 
-  get playing(): boolean {
+  get playing() {
     return this.#pending > 0;
   }
 
-  get token(): number {
+  get token() {
     return this.#token;
   }
 
-  enqueue(
-    cues: readonly Cue[],
-    view: View,
-    play: (cues: readonly Cue[], view: View, ctx: CueRunContext) => Promise<void>,
-  ): void {
+  enqueue(cues, view, play) {
     const runToken = this.#token;
     this.#pending += 1;
-    const ctx: CueRunContext = {
+    const ctx = {
       alive: () => runToken === this.#token,
       reduceMotion: this.#reduceMotion,
       pause: (ms) => {
         const wait = this.#reduceMotion() ? 0 : ms;
-        return new Promise<boolean>((resolve) =>
-          setTimeout(() => resolve(runToken === this.#token), wait),
-        );
+        return new Promise((resolve) => setTimeout(() => resolve(runToken === this.#token), wait));
       },
     };
     this.#chain = this.#chain
@@ -53,7 +41,7 @@ export class CueSequencer<Cue, View = undefined> {
       });
   }
 
-  cancel(): void {
+  cancel() {
     this.#token += 1;
     this.#pending = 0;
     this.#chain = Promise.resolve();

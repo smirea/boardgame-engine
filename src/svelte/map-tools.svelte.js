@@ -1,55 +1,31 @@
 import { untrack } from "svelte";
 import { targetsAt } from "../browser/ui-ping.ts";
-import type { PingHit, UiPingDomOptions } from "../browser/ui-ping.ts";
 import { eraseStrokesAlong } from "../core/sketch.ts";
-import type { CursorPresence, CursorTool, Point2D, Stroke } from "../core/sketch.ts";
-
-export type MapToolsSink = {
-  readonly selfId: string;
-  readonly drawings: Readonly<Record<string, readonly Stroke[]>>;
-  pointer: (presence: CursorPresence) => void;
-  stroke: (id: string, point: Point2D) => void;
-  redraw: (player: string, strokes: Stroke[]) => void;
-  clearMyDrawings: () => void;
-  ping: (point: Point2D) => void;
-  pingUi: (targets: readonly string[]) => void;
-};
-
-export type MapToolsOptions = {
-  sink: () => MapToolsSink;
-  enabled: () => boolean;
-  pointerToBoard: (client?: { x: number; y: number } | null) => Point2D | null;
-  penStep?: number;
-  minEraseFragment?: number;
-  pingDom?: UiPingDomOptions;
-};
 
 // Turns pointer input over a 2D or 3D board into live strokes, erases, presence tools, and map/UI pings.
 export class MapTools {
   penHeld = $state(false);
   #eraserOn = $state(false);
-  readonly #sinkNow: () => MapToolsSink;
-  readonly #enabled: () => boolean;
-  readonly #pointerToBoard: (client?: { x: number; y: number } | null) => Point2D | null;
-  readonly #penStep: number;
-  readonly #minEraseFragment: number | undefined;
-  readonly #pingDom: UiPingDomOptions | undefined;
+  #sinkNow;
+  #enabled;
+  #pointerToBoard;
+  #penStep;
+  #minEraseFragment;
+  #pingDom;
 
-  #lastPoint: Point2D | null = null;
-  #client: { x: number; y: number } | null = null;
-  #stroke: { id: string; last: Point2D } | null = null;
+  #lastPoint = null;
+  #client = null;
+  #stroke = null;
   #strokeSeq = 0;
-  #erasedAt: Point2D | null = null;
+  #erasedAt = null;
 
-  readonly hasDrawings = $derived.by(() =>
+  hasDrawings = $derived.by(() =>
     Object.values(this.#sink.drawings).some((strokes) => strokes.length > 0),
   );
 
-  readonly hasOwnDrawings = $derived(
-    (this.#sink.drawings[this.#sink.selfId]?.length ?? 0) > 0,
-  );
+  hasOwnDrawings = $derived((this.#sink.drawings[this.#sink.selfId]?.length ?? 0) > 0);
 
-  readonly tool = $derived.by((): CursorTool | null =>
+  tool = $derived.by(() =>
     !this.#enabled()
       ? null
       : this.penHeld
@@ -59,7 +35,7 @@ export class MapTools {
           : null,
   );
 
-  constructor(options: MapToolsOptions) {
+  constructor(options) {
     this.#sinkNow = options.sink;
     this.#enabled = options.enabled;
     this.#pointerToBoard = options.pointerToBoard;
@@ -80,50 +56,50 @@ export class MapTools {
     });
   }
 
-  get #sink(): MapToolsSink {
+  get #sink() {
     return this.#sinkNow();
   }
 
-  where(): Point2D | null {
+  where() {
     return this.#pointerToBoard() ?? this.#lastPoint;
   }
 
-  #nextId = (): string => `${Date.now()}-${++this.#strokeSeq}`;
+  #nextId = () => `${Date.now()}-${++this.#strokeSeq}`;
 
-  pointer(point: Point2D | null): void {
+  pointer(point) {
     this.#lastPoint = point;
     const activeTool = this.tool;
     this.#sink.pointer(point && activeTool ? { ...point, tool: activeTool } : point);
   }
 
-  holdPen(): void {
+  holdPen() {
     this.#eraserOn = false;
     this.penHeld = true;
     this.#stroke = null;
   }
 
-  releasePen(): void {
+  releasePen() {
     this.drawEnd();
     this.penHeld = false;
   }
 
-  toggleEraser(): void {
+  toggleEraser() {
     this.#eraserOn = !this.#eraserOn;
   }
 
-  dropEraser(): boolean {
+  dropEraser() {
     const held = this.#eraserOn;
     this.#eraserOn = false;
     return held;
   }
 
-  drawStart = (point: Point2D): void => {
+  drawStart = (point) => {
     if (!this.penHeld || !this.#enabled()) return;
     this.#stroke = { id: this.#nextId(), last: point };
     this.#sink.stroke(this.#stroke.id, point);
   };
 
-  drawMove = (point: Point2D): void => {
+  drawMove = (point) => {
     const current = this.#stroke;
     if (!this.penHeld || !current || !this.#enabled()) return;
     if (Math.hypot(point.x - current.last.x, point.y - current.last.y) < this.#penStep) return;
@@ -131,11 +107,11 @@ export class MapTools {
     this.#sink.stroke(current.id, point);
   };
 
-  drawEnd = (): void => {
+  drawEnd = () => {
     this.#stroke = null;
   };
 
-  #erase(point: Point2D, radius: number): void {
+  #erase(point, radius) {
     if (!this.#enabled()) return;
     const opts =
       this.#minEraseFragment !== undefined
@@ -148,36 +124,36 @@ export class MapTools {
     this.#erasedAt = point;
   }
 
-  eraseStart = (point: Point2D, radius: number): void => {
+  eraseStart = (point, radius) => {
     this.#erasedAt = null;
     this.#erase(point, radius);
   };
 
-  eraseMove = (point: Point2D, radius: number): void => {
+  eraseMove = (point, radius) => {
     this.#erase(point, radius);
   };
 
-  eraseEnd = (): void => {
+  eraseEnd = () => {
     this.#erasedAt = null;
   };
 
-  clear = (): void => {
+  clear = () => {
     this.#stroke = null;
     this.#erasedAt = null;
     this.#sink.clearMyDrawings();
   };
 
-  trackPointer = (event: PointerEvent): void => {
+  trackPointer = (event) => {
     this.#client = { x: event.clientX, y: event.clientY };
   };
 
-  pingTarget(): PingHit {
+  pingTarget() {
     if (!this.#enabled()) return { kind: "none" };
     if (this.#client) return targetsAt(this.#client.x, this.#client.y, this.#pingDom);
     return this.where() ? { kind: "board" } : { kind: "none" };
   }
 
-  ping(hit = this.pingTarget()): void {
+  ping(hit = this.pingTarget()) {
     if (hit.kind === "ui") {
       this.#sink.pingUi(hit.targets);
       return;
@@ -188,7 +164,7 @@ export class MapTools {
     }
   }
 
-  letGo(): void {
+  letGo() {
     this.drawEnd();
     this.eraseEnd();
     this.penHeld = false;
