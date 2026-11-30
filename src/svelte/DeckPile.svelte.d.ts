@@ -10,6 +10,10 @@ export type DeckPileProps = {
   disabled?: boolean;
   beaconTurns?: number;
   pingTarget?: string;
+  pingFallback?: string | readonly string[];
+  feedbackName?: string;
+  feedbackSource?: string;
+  feedbackData?: () => unknown;
   dest?: string;
   testid?: string;
   onclick?: () => void;

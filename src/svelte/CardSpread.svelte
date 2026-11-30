@@ -2,11 +2,17 @@
   import type { Snippet } from "svelte";
   import { cubicOut } from "svelte/easing";
   import { fly } from "svelte/transition";
+  import { pingableFromComponent } from "./pingable.ts";
 
   type Props = {
     label: string;
     items: readonly T[];
     keyOf: (item: T, index: number) => string | number;
+    pingOf?: (item: T, index: number) => string | undefined;
+    pingFallback?: string | readonly string[];
+    feedbackNameOf?: (item: T, index: number) => string | undefined;
+    feedbackSource?: string;
+    feedbackOf?: (item: T, index: number) => unknown;
     cols?: number;
     /** Aspect ratio factor used to auto-size columns when `cols` is omitted (e.g. 1.5 for portrait cards, 0.7 for landscape). */
     aspectFactor?: number;
@@ -22,6 +28,11 @@
     label,
     items,
     keyOf,
+    pingOf,
+    pingFallback,
+    feedbackNameOf,
+    feedbackSource,
+    feedbackOf,
     cols,
     aspectFactor = 1.5,
     beside,
@@ -59,7 +70,28 @@
     transition:fly={{ y: from, duration: 180, easing: cubicOut }}
   >
     {#each items as item, index (keyOf(item, index))}
-      {@render card(item, index)}
+      {#if pingOf}
+        {@const target = pingOf(item, index)}
+        <div
+          class="card-slot"
+          {@attach pingableFromComponent(
+            "@stefan.inc/boardgame-engine/svelte/CardSpread.svelte",
+            target
+              ? {
+                  target,
+                  fallback: pingFallback,
+                  name: feedbackNameOf?.(item, index),
+                  source: feedbackSource,
+                  data: () => (feedbackOf ? feedbackOf(item, index) : item),
+                }
+              : null,
+          )}
+        >
+          {@render card(item, index)}
+        </div>
+      {:else}
+        {@render card(item, index)}
+      {/if}
     {/each}
   </div>
 {/if}

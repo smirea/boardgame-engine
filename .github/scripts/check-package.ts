@@ -19,7 +19,7 @@ const entries = [...new Set(collectExportTargets(exports))]
 const unexpected = paths.filter(
   (path) =>
     !["LICENSE", "README.md", "CHANGELOG.md", "package.json"].includes(path) &&
-    !/^src\/.+\.(ts|svelte)$/.test(path),
+    !/^src\/.+\.(ts|js|svelte)$/.test(path),
 );
 const tests = paths.filter((path) => path.endsWith(".test.ts"));
 

@@ -34,6 +34,39 @@ export {
   topModal,
 } from "./ui-ping.ts";
 export type { PingAttributes, PingHit, UiPingDomOptions, UiPingView } from "./ui-ping.ts";
+export {
+  attachDomPingFeedback,
+  connectPingFeedback,
+  describePingElement,
+  disconnectPingFeedback,
+  isPingFeedbackConnected,
+  markExplicitFeedback,
+  readElementSource,
+  readPingDomSnapshot,
+  registerPingTarget,
+} from "./ping-feedback.ts";
+export type {
+  ConnectPingFeedbackOptions,
+  FeedbackElementAttachment,
+  FeedbackTagCleanup,
+  FeedbackTagFn,
+  FeedbackTagger,
+  PingElementFeedbackDescription,
+  PingTargetContext,
+  PingTargetSpec,
+} from "./ping-feedback.ts";
+export {
+  buildPingFeedbackData,
+  formatPingFeedbackName,
+  normalizePingTokens,
+  parsePingTarget,
+} from "../core/ping-feedback.ts";
+export type {
+  ParsedPingTarget,
+  PingDomSnapshot,
+  PingFeedbackDataInput,
+  PingFeedbackNameInput,
+} from "../core/ping-feedback.ts";
 export type { DrawingLayer, MapPingView, RemoteCursorView } from "../core/sketch.ts";
 
 export { CursorTracker } from "./cursors.ts";
@@ -56,15 +89,6 @@ export { bindWindowActivity, prefersReducedMotion } from "./motion.ts";
 
 export { computeFlipTransform, destination, flyTo } from "./flight.ts";
 export type { FlyToOptions } from "./flight.ts";
-
-export { createAudioEngine, playNoiseBurstOn } from "./audio.ts";
-export type {
-  AudioEngine,
-  AudioGraph,
-  AudioMixerSettings,
-  NoiseBurstOptions,
-  NoiseColor,
-} from "./audio.ts";
 
 export { createReplayLibrary } from "./replay-library.ts";
 export type { ReplayLibrary, ReplayLibraryConfig } from "./replay-library.ts";

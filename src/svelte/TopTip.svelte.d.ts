@@ -8,6 +8,10 @@ export type TopTipProps = {
   onopen?: () => void;
   dest?: string;
   ping?: string;
+  pingFallback?: string | readonly string[];
+  feedbackName?: string;
+  feedbackSource?: string;
+  feedbackData?: () => unknown;
   title?: string;
   width?: string;
   align?: "left" | "right";

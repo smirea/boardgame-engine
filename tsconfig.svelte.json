@@ -12,6 +12,7 @@
     "src/browser/**/*",
     "src/three/**/*",
     "src/svelte/**/*",
+    "src/feedback/**/*",
     "src/threlte/**/*"
   ],
   "exclude": ["src/**/*.test.ts"]

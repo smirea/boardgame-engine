@@ -26,8 +26,23 @@ export type { CueRunContext } from "./cue-sequencer.svelte.ts";
 export { SvelteTabletopSession } from "./session.svelte.ts";
 export { ReplaySession } from "./replay-session.svelte.ts";
 
-export { AudioSettings } from "./audio-settings.svelte.ts";
-export type { AudioSettingsOptions } from "./audio-settings.svelte.ts";
+export { __bgeExplicitFeedback, __bgePingFeedback, pingable } from "./pingable.ts";
+export type { PingableAttachment, PingableFn } from "./pingable.ts";
+export { pingAttrs } from "../browser/ui-ping.ts";
+export type { PingAttributes } from "../browser/ui-ping.ts";
+export {
+  connectPingFeedback,
+  describePingElement,
+  disconnectPingFeedback,
+  isPingFeedbackConnected,
+} from "../browser/ping-feedback.ts";
+export type {
+  ConnectPingFeedbackOptions,
+  FeedbackTagger,
+  PingElementFeedbackDescription,
+  PingTargetContext,
+  PingTargetSpec,
+} from "../browser/ping-feedback.ts";
 
 export { measurePanels } from "./panels.svelte.ts";
 export type { CoveredRect, PanelMeasureSource, PanelSides } from "./panels.svelte.ts";
@@ -42,7 +57,6 @@ export type { ReplayCaptionStep } from "../core/replay.ts";
 export type { DrawingLayer, MapPingView, RemoteCursorView, UiPingView } from "../core/sketch.ts";
 
 export { default as Announcements } from "./Announcements.svelte";
-export { default as AudioMenu } from "./AudioMenu.svelte";
 export { default as Beacon } from "./Beacon.svelte";
 export { default as CardSpread } from "./CardSpread.svelte";
 export { default as CloseButton } from "./CloseButton.svelte";

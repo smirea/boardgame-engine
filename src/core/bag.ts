@@ -146,4 +146,13 @@ export class Bag<T> {
   toState(): BagState<T> {
     return this.state;
   }
+
+  toFeedback(): Record<string, unknown> {
+    return {
+      size: this.size,
+      drawnCount: this.drawnCount,
+      drawCount: this.drawCount,
+      refillCount: this.refillCount,
+    };
+  }
 }

@@ -10,6 +10,10 @@ export type HandFanProps<T> = {
   items: readonly T[];
   keyOf: (item: NoInfer<T>, index: number) => string | number;
   pingOf?: (item: NoInfer<T>, index: number) => string | undefined;
+  pingFallback?: string | readonly string[];
+  feedbackNameOf?: (item: NoInfer<T>, index: number) => string | undefined;
+  feedbackSource?: string;
+  feedbackOf?: (item: NoInfer<T>, index: number) => unknown;
   size?: string;
   maxAngle?: number;
   maxSpread?: number;

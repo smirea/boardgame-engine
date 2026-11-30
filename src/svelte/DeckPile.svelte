@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Beacon from "./Beacon.svelte";
+  import { pingableFromComponent } from "./pingable.ts";
 
   type Props = {
     label: string;
@@ -15,6 +16,10 @@
     disabled?: boolean;
     beaconTurns?: number;
     pingTarget?: string;
+    pingFallback?: string | readonly string[];
+    feedbackName?: string;
+    feedbackSource?: string;
+    feedbackData?: () => unknown;
     dest?: string;
     testid?: string;
     onclick?: () => void;
@@ -32,6 +37,10 @@
     disabled = false,
     beaconTurns = 5,
     pingTarget,
+    pingFallback,
+    feedbackName,
+    feedbackSource,
+    feedbackData,
     dest,
     testid,
     onclick,
@@ -74,9 +83,33 @@
     class:ready={interactive}
     disabled={!interactive}
     onclick={() => interactive && onclick?.()}
-    data-ping={pingTarget}
     data-testid={testid}
     aria-label={`${label} (${count})`}
+    {@attach pingableFromComponent(
+      "@stefan.inc/boardgame-engine/svelte/DeckPile.svelte",
+      pingTarget
+        ? {
+            target: pingTarget,
+            fallback: pingFallback,
+            name: feedbackName ?? (label || undefined),
+            source: feedbackSource,
+            data: () => {
+              const extra = feedbackData?.();
+              const base = {
+                label,
+                count,
+                ready: interactive,
+                ...(activeShuffle ? { shuffling: true } : {}),
+                ...(disabled ? { disabled: true } : {}),
+              };
+              if (extra && typeof extra === "object" && !Array.isArray(extra)) {
+                return { ...base, ...(extra as Record<string, unknown>) };
+              }
+              return extra !== undefined ? { ...base, value: extra } : base;
+            },
+          }
+        : null,
+    )}
   >
     <span class="pile">
       {#if back}

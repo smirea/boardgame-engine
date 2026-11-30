@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import { fade } from "svelte/transition";
   import { keepViewState } from "./context.ts";
+  import { pingableFromComponent } from "./pingable.ts";
 
   type Props = {
     name?: string;
@@ -11,6 +12,10 @@
     onopen?: () => void;
     dest?: string;
     ping?: string;
+    pingFallback?: string | readonly string[];
+    feedbackName?: string;
+    feedbackSource?: string;
+    feedbackData?: () => unknown;
     title?: string;
     width?: string;
     align?: "left" | "right";
@@ -28,6 +33,10 @@
     onopen,
     dest,
     ping,
+    pingFallback,
+    feedbackName,
+    feedbackSource,
+    feedbackData,
     title,
     width = "19.5rem",
     align = "right",
@@ -62,6 +71,31 @@
       open = false;
     },
   };
+  const pingAttachment = $derived(
+    pingableFromComponent(
+      "@stefan.inc/boardgame-engine/svelte/TopTip.svelte",
+      ping
+        ? {
+            target: ping,
+            fallback: pingFallback,
+            name: feedbackName ?? (title || label || name),
+            source: feedbackSource,
+            data: () => {
+              const extra = feedbackData?.();
+              const base = {
+                ...(name ? { name } : {}),
+                label,
+                open,
+              };
+              if (extra && typeof extra === "object" && !Array.isArray(extra)) {
+                return { ...base, ...(extra as Record<string, unknown>) };
+              }
+              return extra !== undefined ? { ...base, value: extra } : base;
+            },
+          }
+        : null,
+    ),
+  );
 </script>
 
 <div class="bge-toptip">
@@ -76,9 +110,9 @@
       }}
       data-testid={testid}
       data-dest={dest}
-      data-ping={ping}
       aria-label={label}
       aria-expanded={open}
+      {@attach pingAttachment}
       {...hover}
     >
       {@render counter()}
@@ -91,9 +125,9 @@
       tabindex="0"
       data-testid={testid}
       data-dest={dest}
-      data-ping={ping}
       aria-label={label}
       aria-expanded={open}
+      {@attach pingAttachment}
       {...hover}
     >
       {@render counter()}

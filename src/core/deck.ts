@@ -165,6 +165,14 @@ export abstract class Deck<T, S extends DeckState<T> = DeckState<T>> {
   toState(): S {
     return this.state;
   }
+
+  toFeedback(): Record<string, unknown> {
+    return {
+      count: this.count,
+      discardCount: this.discardCount,
+      shuffleCount: this.shuffleCount,
+    };
+  }
 }
 
 export class StandardDeck<T> extends Deck<T, DeckState<T>> {
@@ -351,6 +359,13 @@ export class StratifiedDeck<T extends string | number = string> extends Deck<
   drawOdds(draws: number): Map<T, number> {
     return stratifiedDrawOdds(this.state.strata, draws);
   }
+
+  override toFeedback(): Record<string, unknown> {
+    return {
+      ...super.toFeedback(),
+      strata: this.state.strata.map((stratum) => stratum.length),
+    };
+  }
 }
 
 // Exact probability of seeing at least one copy of each card value within the next `draws` draws.
@@ -463,6 +478,13 @@ export class PiledDeck<T> extends Deck<T, PiledDeckState<T>> {
 
   specialOdds(draws: number): number {
     return piledSpecialOdds(this.state.piles, draws);
+  }
+
+  override toFeedback(): Record<string, unknown> {
+    return {
+      ...super.toFeedback(),
+      piles: this.state.piles,
+    };
   }
 }
 

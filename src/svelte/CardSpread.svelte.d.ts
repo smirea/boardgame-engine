@@ -9,6 +9,11 @@ export type CardSpreadProps<T> = {
   label: string;
   items: readonly T[];
   keyOf: (item: NoInfer<T>, index: number) => string | number;
+  pingOf?: (item: NoInfer<T>, index: number) => string | undefined;
+  pingFallback?: string | readonly string[];
+  feedbackNameOf?: (item: NoInfer<T>, index: number) => string | undefined;
+  feedbackSource?: string;
+  feedbackOf?: (item: NoInfer<T>, index: number) => unknown;
   cols?: number;
   aspectFactor?: number;
   beside?: "left" | "right";

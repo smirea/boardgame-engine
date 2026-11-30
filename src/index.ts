@@ -235,6 +235,19 @@ export type {
   TokenVars,
 } from "./core/tokens.ts";
 
+export {
+  buildPingFeedbackData,
+  formatPingFeedbackName,
+  normalizePingTokens,
+  parsePingTarget,
+} from "./core/ping-feedback.ts";
+export type {
+  ParsedPingTarget,
+  PingDomSnapshot,
+  PingFeedbackDataInput,
+  PingFeedbackNameInput,
+} from "./core/ping-feedback.ts";
+
 export { createDebugController, createMemoryDebugStorage } from "./core/debug.ts";
 export type {
   CheckpointEntry,

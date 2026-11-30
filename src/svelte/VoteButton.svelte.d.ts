@@ -12,6 +12,11 @@ export type VoteButtonProps = {
   surface?: "solid" | "outline";
   tone?: "good" | "danger";
   warn?: boolean;
+  ping?: string;
+  pingFallback?: string | readonly string[];
+  feedbackName?: string;
+  feedbackSource?: string;
+  feedbackData?: () => unknown;
   testid?: string;
 };
 

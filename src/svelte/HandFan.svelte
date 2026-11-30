@@ -1,11 +1,16 @@
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import { pingableFromComponent } from "./pingable.ts";
 
   type Props = {
     label: string;
     items: readonly T[];
     keyOf: (item: T, index: number) => string | number;
     pingOf?: (item: T, index: number) => string | undefined;
+    pingFallback?: string | readonly string[];
+    feedbackNameOf?: (item: T, index: number) => string | undefined;
+    feedbackSource?: string;
+    feedbackOf?: (item: T, index: number) => unknown;
     size?: string;
     maxAngle?: number;
     maxSpread?: number;
@@ -19,6 +24,10 @@
     items,
     keyOf,
     pingOf,
+    pingFallback,
+    feedbackNameOf,
+    feedbackSource,
+    feedbackOf,
     size = "1rem",
     maxAngle = 4.5,
     maxSpread = 22,
@@ -48,12 +57,24 @@
   >
     {#each items as item, index (keyOf(item, index))}
       {@const deg = angle(index)}
+      {@const target = pingOf?.(item, index)}
       <div class="slot">
         <div
           class="lift"
-          data-ping={pingOf?.(item, index)}
           style:--angle={`${deg}deg`}
           style:--drop={`${Math.abs(deg) * 0.06}rem`}
+          {@attach pingableFromComponent(
+            "@stefan.inc/boardgame-engine/svelte/HandFan.svelte",
+            target
+              ? {
+                  target,
+                  fallback: pingFallback,
+                  name: feedbackNameOf?.(item, index),
+                  source: feedbackSource,
+                  data: () => (feedbackOf ? feedbackOf(item, index) : item),
+                }
+              : null,
+          )}
         >
           {@render card(item, index)}
         </div>
