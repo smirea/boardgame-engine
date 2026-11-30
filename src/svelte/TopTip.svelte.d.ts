@@ -1,6 +1,7 @@
 import type { Component, Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 
-export type TopTipProps = {
+export type TopTipProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
   name?: string;
   label: string;
   testid?: string;

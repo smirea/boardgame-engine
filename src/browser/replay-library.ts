@@ -1,5 +1,11 @@
-export type ReplayLibraryConfig<RecordType, State, Summary extends { id: string }> = {
+export type ReplayLibraryConfig<
+  RecordType,
+  State,
+  Summary extends Record<KeyPath, string>,
+  KeyPath extends string = "id",
+> = {
   dbName: string;
+  keyPath?: KeyPath;
   debugId?: string | null;
   keyOf: (record: RecordType) => string;
   stepCountOf: (record: RecordType) => number;
@@ -12,7 +18,12 @@ export type ReplayLibraryConfig<RecordType, State, Summary extends { id: string 
   debounceMs?: number;
 };
 
-export type ReplayLibrary<RecordType, State, Summary extends { id: string }> = {
+export type ReplayLibrary<
+  RecordType,
+  State,
+  Summary extends Record<KeyPath, string>,
+  KeyPath extends string = "id",
+> = {
   keep: (record: RecordType, state: State) => Promise<void>;
   keepSoon: (record: RecordType, state: State) => void;
   flush: () => Promise<void>;
@@ -25,9 +36,15 @@ const SUMMARIES_STORE = "games";
 const RECORDS_STORE = "records";
 
 // Persists full game recordings in IndexedDB (which outgrow localStorage), isolated per `debugId`.
-export function createReplayLibrary<RecordType, State, Summary extends { id: string }>(
-  config: ReplayLibraryConfig<RecordType, State, Summary>,
-): ReplayLibrary<RecordType, State, Summary> {
+export function createReplayLibrary<
+  RecordType,
+  State,
+  Summary extends Record<KeyPath, string>,
+  KeyPath extends string = "id",
+>(
+  config: ReplayLibraryConfig<RecordType, State, Summary, KeyPath>,
+): ReplayLibrary<RecordType, State, Summary, KeyPath> {
+  const keyPath = (config.keyPath ?? "id") as KeyPath;
   const debounceMs = config.debounceMs ?? 1000;
   const fullDbName = config.debugId ? `${config.dbName}-DEBUG_ID=${config.debugId}` : config.dbName;
 
@@ -36,7 +53,7 @@ export function createReplayLibrary<RecordType, State, Summary extends { id: str
       const request = indexedDB.open(fullDbName, 1);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(SUMMARIES_STORE)) {
-          request.result.createObjectStore(SUMMARIES_STORE, { keyPath: "id" });
+          request.result.createObjectStore(SUMMARIES_STORE, { keyPath });
         }
         if (!request.result.objectStoreNames.contains(RECORDS_STORE)) {
           request.result.createObjectStore(RECORDS_STORE);
@@ -74,9 +91,10 @@ export function createReplayLibrary<RecordType, State, Summary extends { id: str
     if (previous && config.summaryStepsOf(previous) > config.stepCountOf(record)) return;
     const summary = config.summarize(record, state, previous);
     if (!summary) return;
+    const key = summary[keyPath];
     await run<void>("readwrite", (tx) => {
       tx.objectStore(SUMMARIES_STORE).put(summary);
-      tx.objectStore(RECORDS_STORE).put(record, summary.id);
+      tx.objectStore(RECORDS_STORE).put(record, key);
     });
   };
 

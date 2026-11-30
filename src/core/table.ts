@@ -55,7 +55,7 @@ export function sortSeats<PlayerId extends string, SeatId extends string>(
 }
 
 export function tablePlayers<PlayerId extends string, SeatId extends string>(
-  table: Readonly<TableState<PlayerId, SeatId>>,
+  table: Readonly<Pick<TableState<PlayerId, SeatId>, "seats">>,
   seatOrder?: readonly SeatId[],
 ): PlayerId[] {
   const ordered = seatOrder
@@ -65,21 +65,21 @@ export function tablePlayers<PlayerId extends string, SeatId extends string>(
 }
 
 export function freeSeat<PlayerId extends string, SeatId extends string>(
-  table: Readonly<TableState<PlayerId, SeatId>>,
+  table: Readonly<Pick<TableState<PlayerId, SeatId>, "seats">>,
   seatOrder: readonly SeatId[],
 ): SeatId | undefined {
   return seatOrder.find((seat) => !table.seats.some((entry) => entry.seat === seat));
 }
 
 export function isPlayerSeated<PlayerId extends string, SeatId extends string>(
-  table: Readonly<TableState<PlayerId, SeatId>>,
+  table: Readonly<Pick<TableState<PlayerId, SeatId>, "seats">>,
   player: PlayerId,
 ): boolean {
   return table.seats.some((entry) => entry.player === player);
 }
 
 export function seatsOfPlayer<PlayerId extends string, SeatId extends string>(
-  table: Readonly<TableState<PlayerId, SeatId>>,
+  table: Readonly<Pick<TableState<PlayerId, SeatId>, "seats">>,
   player: PlayerId,
 ): SeatId[] {
   return table.seats.filter((entry) => entry.player === player).map((entry) => entry.seat);
@@ -292,7 +292,7 @@ export function cancelVote<PlayerId extends string, SeatId extends string>(
 }
 
 export function tableVoters<PlayerId extends string, SeatId extends string>(
-  table: Readonly<TableState<PlayerId, SeatId>>,
+  table: Readonly<Pick<TableState<PlayerId, SeatId>, "seats">>,
   options: {
     seatOrder?: readonly SeatId[];
     colorOfSeat: (seat: SeatId) => string;

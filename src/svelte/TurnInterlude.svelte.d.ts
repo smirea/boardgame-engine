@@ -1,6 +1,7 @@
 import type { Component, Snippet } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 
-export type TurnInterludeProps = {
+export type TurnInterludeProps = Omit<HTMLAttributes<HTMLDivElement>, "color" | "children"> & {
   name: string;
   color: string;
   mine?: boolean;

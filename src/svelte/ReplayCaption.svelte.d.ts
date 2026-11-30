@@ -1,7 +1,8 @@
 import type { Component } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 import type { ReplayCaptionStep } from "../core/replay.ts";
 
-export type ReplayCaptionProps = {
+export type ReplayCaptionProps = Omit<HTMLAttributes<HTMLDivElement>, "color" | "children"> & {
   step: ReplayCaptionStep | null;
   color?: string | null;
   maxResults?: number;

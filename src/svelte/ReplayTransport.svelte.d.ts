@@ -1,7 +1,10 @@
 import type { Component } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 import type { ReplayMarker } from "../core/replay.ts";
 
-export type ReplayTransportProps = {
+export type ReplayMarkerShape = "diamond" | "star" | "circle" | "flag";
+
+export type ReplayTransportProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   frame: number;
   total: number;
   turn: number;
@@ -9,6 +12,7 @@ export type ReplayTransportProps = {
   markers?: readonly ReplayMarker[];
   markerDescriptions?: Readonly<Record<string, string>>;
   markerColors?: Readonly<Record<string, string>>;
+  markerShapes?: Readonly<Record<string, ReplayMarkerShape>>;
   turnKind?: string;
   playing: boolean;
   speed: number;

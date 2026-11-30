@@ -20,6 +20,7 @@ export class GonePlayerTracker {
 
   reconcile(input: {
     active: boolean;
+    waiting?: boolean;
     selfId: string;
     seatedIds: readonly string[];
     connectedIds: ReadonlySet<string>;
@@ -48,8 +49,12 @@ export class GonePlayerTracker {
     }
 
     const others = [...seated].filter((id) => id !== input.selfId);
-    // Do not evict anyone if the host cannot see any other player (the host itself may have lost network).
-    if (this.#goneSince.size === 0 || others.every((id) => !input.connectedIds.has(id))) {
+    // Do not evict anyone when no table-wide wait is active or the host cannot see any other player.
+    if (
+      input.waiting === false ||
+      this.#goneSince.size === 0 ||
+      others.every((id) => !input.connectedIds.has(id))
+    ) {
       return;
     }
 

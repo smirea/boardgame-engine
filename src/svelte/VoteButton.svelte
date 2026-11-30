@@ -1,8 +1,9 @@
 <script lang="ts">
+  import type { HTMLButtonAttributes } from "svelte/elements";
   import type { Voter } from "../core/table.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
-  type Props = {
+  type Props = Omit<HTMLButtonAttributes, "disabled" | "onclick" | "children"> & {
     label: string;
     tally: string;
     voters: readonly Voter[];
@@ -38,6 +39,8 @@
     feedbackSource,
     feedbackData,
     testid,
+    class: className = "",
+    ...rest
   }: Props = $props();
 
   const agreed = $derived(voters.filter((voter) => voter.voted));
@@ -49,13 +52,14 @@
 
 <button
   type="button"
-  class="bge-vote {surface} {tone}"
+  class="bge-vote {surface} {tone} {className}"
   class:on
   class:warn
   aria-pressed={on}
   {disabled}
   {onclick}
   data-testid={testid}
+  {...rest}
   {@attach pingableFromComponent(
     "@stefan.inc/boardgame-engine/svelte/VoteButton.svelte",
     ping

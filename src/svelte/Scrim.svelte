@@ -3,13 +3,14 @@
   import { fade, fly } from "svelte/transition";
   import { closeOnEscape } from "./context.ts";
 
-  type Kind = "cover" | "table" | "reveal" | "beside" | "open" | "high" | "top";
+  type Kind = "cover" | "table" | "reveal" | "elevated" | "beside" | "open" | "high" | "top";
 
   type Props = {
     label: string;
     kind?: Kind;
     modal?: boolean;
     aside?: boolean;
+    asideMode?: "hide" | "dock-right";
     onclose?: () => void;
     clickaway?: boolean;
     rise?: boolean;
@@ -23,6 +24,7 @@
     kind = "cover",
     modal = true,
     aside = false,
+    asideMode = "hide",
     onclose,
     clickaway = false,
     rise = false,
@@ -43,6 +45,7 @@
 <div
   class="bge-scrim {kind}"
   class:aside
+  class:dock-right={asideMode === "dock-right"}
   role="dialog"
   aria-modal={modal}
   aria-label={label}
@@ -94,6 +97,10 @@
     z-index: calc(var(--z-cover, 60) + 4);
   }
 
+  .elevated {
+    z-index: calc(var(--z-cover, 60) + 5);
+  }
+
   .high {
     z-index: calc(var(--z-cover, 60) + 10);
   }
@@ -116,12 +123,35 @@
   }
 
   :global(.peeking) .bge-scrim,
-  .bge-scrim.aside {
+  .bge-scrim.aside:not(.dock-right) {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition:
       opacity 200ms ease,
       visibility 0s 200ms;
+  }
+
+  .bge-scrim.dock-right.aside {
+    inset: 0.7rem 0.7rem 0.7rem auto;
+    z-index: var(--z-hud, 30);
+    display: flex;
+    align-items: flex-start;
+    padding: 0;
+    overflow: visible;
+    opacity: 1;
+    visibility: visible;
+    background: none;
+    pointer-events: none;
+  }
+
+  .bge-scrim.dock-right.aside > :global(*) {
+    pointer-events: auto;
+  }
+
+  :global(.peeking) .bge-scrim.dock-right.aside {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 </style>

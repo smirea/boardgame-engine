@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { fade } from "svelte/transition";
   import { keepViewState } from "./context.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
-  type Props = {
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
     name?: string;
     label: string;
     testid?: string;
@@ -41,9 +42,11 @@
     width = "19.5rem",
     align = "right",
     frame = false,
-    element = $bindable(null),
+    element = $bindable<HTMLElement | null | undefined>(undefined),
+    class: className = "",
     counter,
     children,
+    ...rest
   }: Props = $props();
 
   // svelte-ignore state_referenced_locally
@@ -98,7 +101,7 @@
   );
 </script>
 
-<div class="bge-toptip">
+<div class="bge-toptip {className}" {...rest}>
   {#if onopen}
     <button
       type="button"

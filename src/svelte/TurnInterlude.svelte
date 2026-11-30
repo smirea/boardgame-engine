@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { untrack } from "svelte";
   import { fade } from "svelte/transition";
   import { computeFlipTransform } from "../browser/flight.ts";
   import { prefersReducedMotion } from "../browser/motion.ts";
   import { inkOn } from "../core/tokens.ts";
 
-  type Props = {
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "color" | "children"> & {
     name: string;
     color: string;
     mine?: boolean;
@@ -32,7 +33,9 @@
     shrinkMs = 220,
     onstart,
     ondone,
+    class: className = "",
     children,
+    ...rest
   }: Props = $props();
 
   const label = $derived(kicker ?? (mine ? "Your turn" : `${name}'s turn`));
@@ -104,13 +107,14 @@
 </script>
 
 <div
-  class="bge-interlude"
+  class="bge-interlude {className}"
   class:shown
   style:--seat={color}
   style:--on={inkOn(color)}
   role="status"
   data-testid="turn-interlude"
   transition:fade={{ duration: 200 }}
+  {...rest}
 >
   <div class="card" {@attach grow}>
     <span class="kicker">{label}</span>

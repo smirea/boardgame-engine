@@ -1,10 +1,11 @@
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { cubicOut } from "svelte/easing";
   import { fly } from "svelte/transition";
   import { pingableFromComponent } from "./pingable.ts";
 
-  type Props = {
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
     label: string;
     items: readonly T[];
     keyOf: (item: T, index: number) => string | number;
@@ -41,6 +42,7 @@
     class: className = "",
     testid,
     card,
+    ...rest
   }: Props = $props();
 
   let flipped = $state(false);
@@ -68,6 +70,7 @@
     aria-label={label}
     data-testid={testid}
     transition:fly={{ y: from, duration: 180, easing: cubicOut }}
+    {...rest}
   >
     {#each items as item, index (keyOf(item, index))}
       {#if pingOf}

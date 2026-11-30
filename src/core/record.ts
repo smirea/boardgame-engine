@@ -85,8 +85,11 @@ export function addRecordNote<State, Cmd, Meta>(
   recording.notes.push({ ...note });
 }
 
-export function framesOf<State, Cmd = unknown, Meta = Record<string, unknown>>(
-  recording: GameRecording<State, Cmd, Meta>,
+export function framesOf<State>(
+  recording: {
+    readonly initial: State;
+    readonly steps: readonly { readonly patch: readonly Patch[] }[];
+  },
   options?: { freeze?: boolean },
 ): State[] {
   const first = options?.freeze ? frozen(recording.initial) : recording.initial;

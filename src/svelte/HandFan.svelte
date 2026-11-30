@@ -1,8 +1,9 @@
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { pingableFromComponent } from "./pingable.ts";
 
-  type Props = {
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
     label: string;
     items: readonly T[];
     keyOf: (item: T, index: number) => string | number;
@@ -33,7 +34,9 @@
     maxSpread = 22,
     testid,
     onhoverchange,
+    class: className = "",
     card,
+    ...rest
   }: Props = $props();
 
   const angle = (index: number) =>
@@ -46,7 +49,7 @@
 
 {#if items.length}
   <div
-    class="bge-hand-fan"
+    class="bge-hand-fan {className}"
     style:--bge-card-size={size}
     style:--bge-overlap={overlap}
     role="group"
@@ -54,6 +57,7 @@
     data-testid={testid}
     onpointerenter={() => onhoverchange?.(true)}
     onpointerleave={() => onhoverchange?.(false)}
+    {...rest}
   >
     {#each items as item, index (keyOf(item, index))}
       {@const deg = angle(index)}
@@ -89,6 +93,7 @@
     justify-content: center;
     padding-inline: calc(var(--bge-overlap) / 2);
     font-size: var(--bge-card-size);
+    --card-size: var(--bge-card-size);
     pointer-events: none;
   }
 
@@ -102,7 +107,8 @@
     z-index: 6;
   }
 
-  .slot:has(:focus-visible) {
+  .slot:has(:focus-visible),
+  .slot:has(:global(.focus-only):focus) {
     z-index: 5;
   }
 
@@ -116,7 +122,8 @@
   }
 
   .slot:hover .lift,
-  .slot:has(:focus-visible) .lift {
+  .slot:has(:focus-visible) .lift,
+  .slot:has(:global(.focus-only):focus) .lift {
     transform: translateY(-0.65rem) rotate(calc(var(--angle) * 0.15)) scale(1.22);
   }
 </style>

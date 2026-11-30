@@ -1,9 +1,12 @@
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { fade } from "svelte/transition";
   import { DEFAULT_REPLAY_KEYS } from "../core/replay.ts";
   import type { ReplayMarker } from "../core/replay.ts";
 
-  type Props = {
+  type MarkerShape = "diamond" | "star" | "circle" | "flag";
+
+  type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
     frame: number;
     total: number;
     turn: number;
@@ -11,6 +14,7 @@
     markers?: readonly ReplayMarker[];
     markerDescriptions?: Readonly<Record<string, string>>;
     markerColors?: Readonly<Record<string, string>>;
+    markerShapes?: Readonly<Record<string, MarkerShape>>;
     turnKind?: string;
     playing: boolean;
     speed: number;
@@ -37,6 +41,7 @@
     markers = [],
     markerDescriptions = {},
     markerColors = {},
+    markerShapes = {},
     turnKind = "turn",
     playing,
     speed,
@@ -53,6 +58,8 @@
     onpanel,
     onkeys,
     onunfollow,
+    class: className = "",
+    ...rest
   }: Props = $props();
 
   const at = (value: number) => `${(value / Math.max(1, total)) * 100}%`;
@@ -70,7 +77,7 @@
   };
 </script>
 
-<footer class="bge-transport" data-testid="transport">
+<footer class="bge-transport {className}" data-testid="transport" {...rest}>
   <div class="buttons">
     <button type="button" onclick={() => onseek(0)} aria-label="Start"><i class="icon first"></i></button>
     <button type="button" onclick={() => onturn(-1)} aria-label="Previous turn"
@@ -108,7 +115,7 @@
       {#each events as marker (`${marker.frame}:${marker.kind}:${marker.label}`)}
         <button
           type="button"
-          class="pin"
+          class="pin shape-{markerShapes[marker.kind] ?? 'diamond'}"
           class:passed={marker.frame <= frame}
           style:left={at(marker.frame)}
           style:background={markerColors[marker.kind]}
@@ -159,7 +166,10 @@
       >
         {#each hint.entries as entry (`${entry.kind}:${entry.label}`)}
           <p>
-            <i class="pin" style:background={markerColors[entry.kind]}></i>
+            <i
+              class="pin shape-{markerShapes[entry.kind] ?? 'diamond'}"
+              style:background={markerColors[entry.kind]}
+            ></i>
             <strong>{entry.label}</strong>
             {#if markerDescriptions[entry.kind]}
               <span>{markerDescriptions[entry.kind]}</span>
@@ -223,7 +233,7 @@
   .bge-transport {
     position: absolute;
     inset: auto 0 0 0;
-    height: var(--bge-transport-height, 3.4rem);
+    height: var(--bge-transport-height, var(--bar, 3.4rem));
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -353,6 +363,33 @@
 
   .pin:hover {
     scale: 1.4;
+  }
+
+  .pin.shape-star {
+    width: 0.85rem;
+    height: 0.85rem;
+    clip-path: polygon(
+      50% 0,
+      62% 35%,
+      100% 38%,
+      70% 60%,
+      80% 100%,
+      50% 78%,
+      20% 100%,
+      30% 60%,
+      0 38%,
+      38% 35%
+    );
+  }
+
+  .pin.shape-circle {
+    clip-path: circle(45%);
+  }
+
+  .pin.shape-flag {
+    width: 0.8rem;
+    height: 0.9rem;
+    clip-path: polygon(0 0, 100% 25%, 18% 50%, 18% 100%, 0 100%);
   }
 
   .rail {

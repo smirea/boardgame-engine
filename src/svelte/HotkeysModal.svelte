@@ -1,9 +1,10 @@
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import CloseButton from "./CloseButton.svelte";
   import { DEFAULT_TABLETOP_HOTKEYS } from "./hotkeys.ts";
   import type { HotkeySection } from "./hotkeys.ts";
 
-  type Props = {
+  type Props = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
     title?: string;
     sections?: readonly HotkeySection[];
     onclose: () => void;
@@ -15,10 +16,12 @@
     sections = DEFAULT_TABLETOP_HOTKEYS,
     onclose,
     testid = "hotkeys-dialog",
+    class: className = "",
+    ...rest
   }: Props = $props();
 </script>
 
-<section class="bge-hotkeys" data-testid={testid}>
+<section class="bge-hotkeys {className}" data-testid={testid} {...rest}>
   <header>
     <h2>{title}</h2>
     <CloseButton label={`Close ${title.toLowerCase()}`} onclick={onclose} />

@@ -4,8 +4,9 @@ import type {
   Snippet,
   SvelteComponent,
 } from "svelte";
+import type { HTMLAttributes } from "svelte/elements";
 
-export type HandFanProps<T> = {
+export type HandFanProps<T> = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   label: string;
   items: readonly T[];
   keyOf: (item: NoInfer<T>, index: number) => string | number;

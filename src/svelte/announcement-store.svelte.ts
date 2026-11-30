@@ -79,6 +79,7 @@ export function createAnnouncements(options?: { defaultToastMs?: number }) {
     toast,
     raise,
     clear,
+    clearHeld,
     restore,
   };
 }
