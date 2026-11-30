@@ -28,6 +28,10 @@
     key: string;
     color: string;
     points: readonly Point2D[];
+    elevation: number;
+    tubeRadius: number;
+    outRadius: number;
+    radial: number;
     dot: Point2D | null;
     tube: TubeGeometry | null;
     outline: TubeGeometry | null;
@@ -50,7 +54,18 @@
       if (!prev || Math.hypot(point.x - prev.x, point.y - prev.y) > 1e-4) clean.push(point);
     }
     if (clean.length < 2) {
-      return { key, color, points, dot: clean[0] ?? null, tube: null, outline: null };
+      return {
+        key,
+        color,
+        points,
+        elevation,
+        tubeRadius,
+        outRadius,
+        radial,
+        dot: clean[0] ?? null,
+        tube: null,
+        outline: null,
+      };
     }
     const curve = new CatmullRomCurve3(
       clean.map((point) => new Vector3(point.x, elevation, point.y)),
@@ -63,6 +78,10 @@
       key,
       color,
       points,
+      elevation,
+      tubeRadius,
+      outRadius,
+      radial,
       dot: null,
       tube: new TubeGeometry(curve, segments, tubeRadius, radial),
       outline: new TubeGeometry(curve, segments, outRadius, radial),
@@ -88,7 +107,15 @@
         const key = `${entry.id}:${stroke.id}`;
         seen.add(key);
         const prev = cache.get(key);
-        if (prev && prev.points === stroke.points && prev.color === entry.color) {
+        if (
+          prev &&
+          prev.points === stroke.points &&
+          prev.color === entry.color &&
+          prev.elevation === elevation &&
+          prev.tubeRadius === tubeRadius &&
+          prev.outRadius === outRadius &&
+          prev.radial === radial
+        ) {
           next.push(prev);
           continue;
         }

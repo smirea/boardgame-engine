@@ -147,6 +147,13 @@
     animation-play-state: paused;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .bge-beacon::before,
+    .sweep::before {
+      animation: none;
+    }
+  }
+
   @keyframes bge-turn {
     to {
       rotate: 1turn;

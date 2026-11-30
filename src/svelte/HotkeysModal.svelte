@@ -119,7 +119,7 @@
     border: 1px solid var(--border-strong, var(--line-strong, rgb(226 220 200 / 0.28)));
     border-radius: 3px;
     background: var(--wash-subtle, var(--wash, rgb(226 220 200 / 0.06)));
-    color: var(--surface-manila, var(--paper, #e2dcc8));
+    color: var(--surface-paper, var(--paper, #e2dcc8));
     font-family: var(--font-ui, ui-sans-serif, system-ui, sans-serif);
     font-size: 0.76rem;
     font-weight: 600;

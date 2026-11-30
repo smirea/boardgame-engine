@@ -222,12 +222,12 @@
     }
   }
 
-  :global(html[data-window-inactive]) .ping-wave {
+  :global(html[data-window-inactive]) .ping-ring {
     animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ping-wave {
+    .ping-ring {
       animation: none;
       opacity: 0.45;
     }

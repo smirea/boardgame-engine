@@ -275,14 +275,14 @@
     }
   }
 
-  :global(html[data-window-inactive]) .pile.ready .stack,
-  :global(html[data-window-inactive]) .riffle-card {
+  :global(html[data-window-inactive]) .bge-deck.ready .pile,
+  :global(html[data-window-inactive]) .riffle i {
     animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pile.ready .stack,
-    .riffle-card {
+    .bge-deck.ready .pile,
+    .riffle i {
       animation: none;
     }
   }

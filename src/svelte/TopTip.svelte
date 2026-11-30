@@ -170,7 +170,7 @@
     overflow: hidden;
     padding: 0.5rem 0.72rem 0.6rem;
     border-radius: 2px;
-    background: var(--surface-manila, var(--slip, #e2dcc8));
+    background: var(--surface-paper, var(--slip, #e2dcc8));
     box-shadow: var(--shadow-slip, var(--slip-shadow, 0 8px 20px rgb(0 0 0 / 0.4)));
     color: var(--ink-paper, var(--slip-ink, #1c1915));
     font-size: 0.78rem;

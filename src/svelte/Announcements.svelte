@@ -62,8 +62,8 @@
   }
 
   .bge-toasts .bad {
-    border-color: var(--signal-espionage, var(--danger, #c93b27));
-    color: var(--signal-espionage, var(--danger, #c93b27));
+    border-color: var(--signal-danger, var(--danger, #c93b27));
+    color: var(--signal-danger, var(--danger, #c93b27));
   }
 
   .bge-toasts .warn {
@@ -135,6 +135,11 @@
     100% {
       opacity: 0;
     }
+  }
+
+  :global(html[data-window-inactive]) .bge-banner,
+  :global(html[data-window-inactive]) .bge-flash {
+    animation-play-state: paused;
   }
 
   @media (prefers-reduced-motion: reduce) {

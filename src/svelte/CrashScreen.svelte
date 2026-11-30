@@ -59,7 +59,7 @@
     z-index: var(--z-host, 90);
     display: grid;
     place-items: center;
-    background: var(--surface-desk, var(--table, #111518));
+    background: var(--surface-table, var(--table, #111518));
     color: var(--ink-primary, var(--ink, #e2dcc8));
     font-family: var(--font-ui, ui-sans-serif, system-ui, sans-serif);
   }
@@ -86,9 +86,9 @@
   pre {
     margin: 0;
     padding: 0.7rem;
-    border-left: 2px solid var(--signal-espionage, var(--danger, #c93b27));
+    border-left: 2px solid var(--signal-danger, var(--danger, #c93b27));
     background: var(--wash-subtle, var(--wash, rgb(226 220 200 / 0.06)));
-    color: var(--signal-espionage, var(--danger, #c93b27));
+    color: var(--signal-danger, var(--danger, #c93b27));
     font-size: 0.75rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -112,8 +112,8 @@
   }
 
   .primary {
-    border-color: var(--surface-manila, var(--paper, #e2dcc8));
-    background: var(--surface-manila, var(--paper, #e2dcc8));
+    border-color: var(--surface-paper, var(--paper, #e2dcc8));
+    background: var(--surface-paper, var(--paper, #e2dcc8));
     color: var(--ink-paper, var(--paper-ink, #1c1915));
     font-weight: 700;
   }

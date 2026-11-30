@@ -218,7 +218,7 @@
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
     font-size: 1.05rem;
     font-weight: 400;
-    color: var(--surface-manila, var(--paper, #e2dcc8));
+    color: var(--surface-paper, var(--paper, #e2dcc8));
   }
 
   .mute-pill {
@@ -233,7 +233,7 @@
   }
 
   .mute-pill.on {
-    border-color: var(--signal-espionage, var(--danger, #c93b27));
+    border-color: var(--signal-danger, var(--danger, #c93b27));
     background: rgb(180 52 40 / 0.25);
     color: #ffb8ae;
   }
@@ -249,7 +249,7 @@
 
   .slider input {
     width: 100%;
-    accent-color: var(--surface-manila, var(--paper, #e2dcc8));
+    accent-color: var(--surface-paper, var(--paper, #e2dcc8));
     cursor: pointer;
   }
 
@@ -273,8 +273,8 @@
   }
 
   .chip.active {
-    border-color: var(--surface-manila, var(--paper, #e2dcc8));
-    color: var(--surface-manila, var(--paper, #e2dcc8));
+    border-color: var(--surface-paper, var(--paper, #e2dcc8));
+    color: var(--surface-paper, var(--paper, #e2dcc8));
     background: rgb(231 220 198 / 0.14);
   }
 </style>

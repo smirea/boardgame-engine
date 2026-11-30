@@ -51,7 +51,7 @@
     padding: 0.4rem 0.9rem 0.45rem 0.8rem;
     border-left: 0.35rem solid var(--who);
     border-radius: 2px;
-    background: var(--surface-manila, var(--slip, #e2dcc8));
+    background: var(--surface-paper, var(--slip, #e2dcc8));
     box-shadow: var(--shadow-slip, var(--slip-shadow, 0 8px 20px rgb(0 0 0 / 0.4)));
     color: var(--ink-paper, var(--slip-ink, #1c1915));
     transform: translateX(-50%);
@@ -98,7 +98,7 @@
   }
 
   .results .bad {
-    color: var(--signal-espionage-deep, var(--ink-danger, #a63406));
+    color: var(--signal-danger-deep, var(--ink-danger, #a63406));
   }
 
   .results .good {

@@ -82,8 +82,8 @@
   }
 
   .solid {
-    border: 2px solid var(--surface-manila, var(--paper, #dccfb2));
-    background: var(--surface-manila, var(--paper, #dccfb2));
+    border: 2px solid var(--surface-paper, var(--paper, #dccfb2));
+    background: var(--surface-paper, var(--paper, #dccfb2));
     box-shadow: 0 0.7rem 1.8rem rgb(0 0 0 / 0.5);
     color: var(--ink-paper, var(--paper-ink, #2a2017));
   }
@@ -111,8 +111,8 @@
   }
 
   .bge-vote.danger.on {
-    border-color: var(--signal-espionage, var(--danger, #a33126));
-    background: var(--signal-espionage, var(--danger, #a33126));
+    border-color: var(--signal-danger, var(--danger, #a33126));
+    background: var(--signal-danger, var(--danger, #a33126));
     color: #f7efe2;
   }
 

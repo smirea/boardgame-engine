@@ -266,8 +266,8 @@
     width: 2.6rem;
     height: 2.3rem;
     margin: 0 0.15rem;
-    border-color: var(--surface-manila, var(--paper, #e2dcc8));
-    background: var(--surface-manila, var(--paper, #e2dcc8));
+    border-color: var(--surface-paper, var(--paper, #e2dcc8));
+    background: var(--surface-paper, var(--paper, #e2dcc8));
     color: var(--ink-paper, var(--paper-ink, #1c1915));
   }
 
@@ -379,7 +379,7 @@
   }
 
   .filled {
-    background: var(--surface-manila, var(--paper, #e2dcc8));
+    background: var(--surface-paper, var(--paper, #e2dcc8));
   }
 
   .tick {
@@ -474,7 +474,7 @@
     margin-top: -0.02rem;
     border: 2px solid var(--surface-chrome, var(--chrome, #181d22));
     border-radius: 50%;
-    background: var(--surface-manila, var(--paper, #e2dcc8));
+    background: var(--surface-paper, var(--paper, #e2dcc8));
     appearance: none;
   }
 
@@ -483,7 +483,7 @@
     height: 0.85rem;
     border: 2px solid var(--surface-chrome, var(--chrome, #181d22));
     border-radius: 50%;
-    background: var(--surface-manila, var(--paper, #e2dcc8));
+    background: var(--surface-paper, var(--paper, #e2dcc8));
   }
 
   .where {
@@ -533,7 +533,7 @@
   }
 
   .keys dt {
-    color: var(--surface-manila, var(--paper, #e2dcc8));
+    color: var(--surface-paper, var(--paper, #e2dcc8));
     font-weight: 600;
     text-align: right;
   }
