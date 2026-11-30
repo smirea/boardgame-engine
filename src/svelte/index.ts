@@ -17,23 +17,45 @@ export { SvelteSketch } from "./sketch.svelte.ts";
 export { createSvelteAssetLoader } from "./assets.svelte.ts";
 export type { SvelteAssetLoader } from "./assets.svelte.ts";
 
-export { createAnnouncements } from "./announcements.svelte.ts";
-export type { Banner, Toast } from "./announcements.svelte.ts";
+export { createAnnouncements } from "./announcement-store.svelte.ts";
+export type { Banner, Toast } from "./announcement-store.svelte.ts";
 
 export { CueSequencer } from "./cue-sequencer.svelte.ts";
 export type { CueRunContext } from "./cue-sequencer.svelte.ts";
 
 export { SvelteTabletopSession } from "./session.svelte.ts";
+export { ReplaySession } from "./replay-session.svelte.ts";
+
+export { AudioSettings } from "./audio-settings.svelte.ts";
+export type { AudioSettingsOptions } from "./audio-settings.svelte.ts";
+
+export { measurePanels } from "./panels.svelte.ts";
+export type { CoveredRect, PanelMeasureSource, PanelSides } from "./panels.svelte.ts";
+
+export { DEFAULT_TABLETOP_HOTKEYS } from "./hotkeys.ts";
+export type { HotkeyRow, HotkeySection } from "./hotkeys.ts";
+
+export { dealCard } from "./transitions.ts";
 
 export { DEFAULT_REPLAY_KEYS, REPLAY_SPEEDS } from "../core/replay.ts";
-export type { DrawingLayer2D, MapPing2D, RemoteCursor2D } from "./types.ts";
+export type { ReplayCaptionStep } from "../core/replay.ts";
+export type { DrawingLayer, MapPingView, RemoteCursorView, UiPingView } from "../core/sketch.ts";
 
+export { default as Announcements } from "./Announcements.svelte";
+export { default as AudioMenu } from "./AudioMenu.svelte";
 export { default as Beacon } from "./Beacon.svelte";
+export { default as CardSpread } from "./CardSpread.svelte";
+export { default as CloseButton } from "./CloseButton.svelte";
+export { default as CrashScreen } from "./CrashScreen.svelte";
 export { default as DeckPile } from "./DeckPile.svelte";
 export { default as HandFan } from "./HandFan.svelte";
+export { default as HotkeysModal } from "./HotkeysModal.svelte";
+export { default as ReplayBubble } from "./ReplayBubble.svelte";
+export { default as ReplayCaption } from "./ReplayCaption.svelte";
 export { default as ReplayTransport } from "./ReplayTransport.svelte";
 export { default as Scrim } from "./Scrim.svelte";
 export { default as SketchOverlay2D } from "./SketchOverlay2D.svelte";
+export { default as TopTip } from "./TopTip.svelte";
 export { default as TurnInterlude } from "./TurnInterlude.svelte";
 export { default as UiPings } from "./UiPings.svelte";
 export { default as VoteButton } from "./VoteButton.svelte";

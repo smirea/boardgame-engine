@@ -19,7 +19,7 @@
     follow?: string | null;
     keysOpen?: boolean;
     shortcuts?: readonly [string, string][];
-    go: (frame: number) => void;
+    onseek: (frame: number) => void;
     onplay: () => void;
     onspeed: () => void;
     onturn: (direction: -1 | 1) => void;
@@ -45,7 +45,7 @@
     follow = null,
     keysOpen = false,
     shortcuts = DEFAULT_REPLAY_KEYS,
-    go,
+    onseek,
     onplay,
     onspeed,
     onturn,
@@ -72,11 +72,11 @@
 
 <footer class="bge-transport" data-testid="transport">
   <div class="buttons">
-    <button type="button" onclick={() => go(0)} aria-label="Start"><i class="icon first"></i></button>
+    <button type="button" onclick={() => onseek(0)} aria-label="Start"><i class="icon first"></i></button>
     <button type="button" onclick={() => onturn(-1)} aria-label="Previous turn"
       ><i class="icon back2"></i></button
     >
-    <button type="button" onclick={() => go(frame - 1)} aria-label="Step back" data-testid="step-back"
+    <button type="button" onclick={() => onseek(frame - 1)} aria-label="Step back" data-testid="step-back"
       ><i class="icon back"></i></button
     >
     <button
@@ -89,7 +89,7 @@
     >
     <button
       type="button"
-      onclick={() => go(frame + 1)}
+      onclick={() => onseek(frame + 1)}
       aria-label="Step forward"
       data-testid="step-forward"><i class="icon forward"></i></button
     >
@@ -99,7 +99,7 @@
       aria-label="Next turn"
       data-testid="next-turn"><i class="icon fwd2"></i></button
     >
-    <button type="button" onclick={() => go(total)} aria-label="End"><i class="icon last"></i></button>
+    <button type="button" onclick={() => onseek(total)} aria-label="End"><i class="icon last"></i></button>
     <button type="button" class="speed" onclick={onspeed} data-testid="speed">{speed}×</button>
   </div>
 
@@ -113,7 +113,7 @@
           style:left={at(marker.frame)}
           style:background={markerColors[marker.kind]}
           aria-label={marker.label}
-          onclick={() => go(marker.frame)}
+          onclick={() => onseek(marker.frame)}
           onpointerenter={() => hover(marker)}
           onpointerleave={() => (hint = null)}
           onfocus={() => hover(marker)}
@@ -130,7 +130,7 @@
           class="tick"
           style:left={at(marker.frame)}
           aria-label={marker.label}
-          onclick={() => go(marker.frame)}
+          onclick={() => onseek(marker.frame)}
           onpointerenter={() => hover(marker)}
           onpointerleave={() => (hint = null)}
           onfocus={() => hover(marker)}
@@ -143,7 +143,7 @@
         min="0"
         max={total}
         value={frame}
-        oninput={(event) => go(Number(event.currentTarget.value))}
+        oninput={(event) => onseek(Number(event.currentTarget.value))}
         aria-label="Position in the game"
         data-testid="scrub"
       />

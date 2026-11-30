@@ -3,11 +3,11 @@
   import { HTML } from "@threlte/extras";
   import { untrack } from "svelte";
   import { Spring } from "svelte/motion";
+  import type { RemoteCursorView } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
-  import type { RemoteCursor3DView } from "./types.ts";
 
   type Props = {
-    cursor: RemoteCursor3DView;
+    cursor: RemoteCursorView;
     tipY?: number;
     restAfterMs?: number;
   };

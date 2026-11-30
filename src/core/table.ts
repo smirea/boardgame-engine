@@ -145,7 +145,7 @@ export function takeSeat<PlayerId extends string, SeatId extends string>(
   table.seats = table.seats.filter((entry) => entry.seat !== seat);
   table.seats.push({ seat, player, name: name.trim() });
   sortSeats(table.seats, seatOrder);
-  pruneVotesAfterSeatingChange(table, seatOrder);
+  pruneAfterSeatingChange(table, seatOrder);
   return null;
 }
 
@@ -160,19 +160,19 @@ export function leaveTable<PlayerId extends string, SeatId extends string>(
     (entry) => entry.player !== player || (seat !== undefined && entry.seat !== seat),
   );
   if (table.seats.length === before) return false;
-  if (!isPlayerSeated(table, player)) {
-    delete table.ready[player];
-  }
-  pruneVotesAfterSeatingChange(table, seatOrder);
+  pruneAfterSeatingChange(table, seatOrder);
   return true;
 }
 
-function pruneVotesAfterSeatingChange<PlayerId extends string, SeatId extends string>(
+function pruneAfterSeatingChange<PlayerId extends string, SeatId extends string>(
   table: TableState<PlayerId, SeatId>,
   seatOrder: readonly SeatId[],
 ): void {
   const players = tablePlayers(table, seatOrder);
   const present = new Set<string>(players);
+  for (const readyPlayer of Object.keys(table.ready)) {
+    if (!present.has(readyPlayer)) delete table.ready[readyPlayer];
+  }
   for (const [id, vote] of Object.entries(table.votes)) {
     for (const voter of Object.keys(vote.votes)) {
       if (!present.has(voter)) delete vote.votes[voter];
@@ -317,4 +317,42 @@ export function waitingOn<PlayerId extends string>(
   return voters
     .filter((voter) => !voter.voted)
     .map((voter) => (voter.player === self ? "you" : voter.name));
+}
+
+export type PlayerDirectory = {
+  readonly selfId: string;
+  readonly peers: readonly { readonly id: string; readonly name: string }[];
+};
+
+// Resolves a consistent display color for a player's cursor, drawings, and pings across lobby and play.
+export function resolvePlayerColor<SeatId extends string = string>(options: {
+  player: string;
+  seats: readonly SeatedPlayer<string, SeatId>[];
+  activeSeats?: readonly SeatId[] | null;
+  directory: PlayerDirectory;
+  colorOfSeat: (seat: SeatId) => string;
+  fallbackPalette: readonly string[];
+}): string {
+  const seat = options.seats.find((entry) => entry.player === options.player)?.seat;
+  if (seat && (!options.activeSeats || options.activeSeats.includes(seat))) {
+    return options.colorOfSeat(seat);
+  }
+  if (options.fallbackPalette.length === 0) return "#8a9aa8";
+  if (options.player === options.directory.selfId) return options.fallbackPalette[0]!;
+  const peerIndex = options.directory.peers.findIndex((entry) => entry.id === options.player);
+  return options.fallbackPalette[(Math.max(0, peerIndex) + 1) % options.fallbackPalette.length]!;
+}
+
+export function resolvePlayerName(options: {
+  player: string;
+  seats: readonly SeatedPlayer<string, string>[];
+  directory: PlayerDirectory;
+  fallback?: string;
+}): string {
+  return (
+    options.seats.find((entry) => entry.player === options.player)?.name ??
+    options.directory.peers.find((peer) => peer.id === options.player)?.name ??
+    options.fallback ??
+    "Player"
+  );
 }

@@ -1,8 +1,8 @@
 import type { Component } from "svelte";
-import type { DrawingLayer3D } from "./types.ts";
+import type { DrawingLayer } from "../core/sketch.ts";
 
 export type Drawings3DProps = {
-  drawings: readonly DrawingLayer3D[];
+  drawings: readonly DrawingLayer[];
   y?: number;
   radius?: number;
   outlineRadius?: number;

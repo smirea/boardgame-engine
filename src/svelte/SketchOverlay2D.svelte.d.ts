@@ -1,11 +1,11 @@
 import type { Component } from "svelte";
-import type { DrawingLayer2D, MapPing2D, RemoteCursor2D } from "./types.ts";
+import type { DrawingLayer, MapPingView, RemoteCursorView } from "../core/sketch.ts";
 
 export type SketchOverlay2DProps = {
   viewBox: string;
-  drawings?: readonly DrawingLayer2D[];
-  pings?: readonly MapPing2D[];
-  cursors?: readonly RemoteCursor2D[];
+  drawings?: readonly DrawingLayer[];
+  pings?: readonly MapPingView[];
+  cursors?: readonly RemoteCursorView[];
   strokeWidth?: number;
   outlineWidth?: number;
   eraserPreview?: { x: number; y: number; radius: number } | null;

@@ -4,7 +4,9 @@ import {
   createTableState,
   joinTable,
   leaveTable,
+  setReady,
   startVote,
+  takeSeat,
   voteOutcome,
 } from "./table.ts";
 import {
@@ -14,6 +16,7 @@ import {
   grantExtraTurn,
   isFinalRoundOver,
   passSeat,
+  peekNextTurn,
   placeSeats,
   reverseDirection,
   skipNextTurn,
@@ -39,6 +42,7 @@ describe("turns and table consensus", () => {
     expect(advanceTurn(turns)?.finalRoundOver).toBe(false);
     expect(advanceTurn(turns)?.finalRoundOver).toBe(true);
     expect(isFinalRoundOver(turns)).toBe(true);
+    expect(peekNextTurn(turns)).toBeNull();
     expect(advanceTurn(turns)).toBeNull();
   });
 
@@ -65,5 +69,9 @@ describe("turns and table consensus", () => {
 
     leaveTable(table, seatOrder, "p3");
     expect(voteOutcome(table, table.votes["undo"]!)).toBe("passed");
+
+    setReady(table, "p2", true);
+    expect(takeSeat(table, seatOrder, "p4", "Dana", "s2")).toBeNull();
+    expect(table.ready["p2"]).toBeUndefined();
   });
 });

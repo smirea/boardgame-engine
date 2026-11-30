@@ -13,33 +13,35 @@ Ships TypeScript and Svelte 5 source directly with zero build step and cleanly s
 - **Structured monotonic logs (`appendLog`, `entriesSince`, `LogWatch`):** O(new) tail reading and safe rewind/seek detection for UI shows.
 - **JSON diff, patch, freeze & reconcile (`diff`, `applyPatches`, `frozen`, `reconcile`, `reconciler`):** Structural-sharing patches with front-shift detection plus view-reference reconciliation for reactive UIs.
 - **Versioned saves (`createSaveCodec`, `SaveError`, `exactKeys`, `assertInt`, ...):** Strict shape validation, migration hooks, and invariant checks.
-- **Recordings & replay pacing (`startRecording`, `recordStep`, `framesOf`, `replayRecording`, `attachNotesToFrames`, `bubblesAt`, `dwellAt`):** Stores both state patches (rule-change-proof playback) and commands (deterministic rule replay).
+- **Recordings & replay pacing (`startRecording`, `recordStep`, `framesOf`, `replayRecording`, `attachNotesToFrames`, `bubblesAt`, `dwellAt`, `REPLAY_SPEEDS`, `DEFAULT_REPLAY_KEYS`):** Stores both state patches (rule-change-proof playback) and commands (deterministic rule replay).
 - **Decks & Bags (`Deck`, `StandardDeck`, `StratifiedDeck`, `PiledDeck`, `Bag`, `stratifiedDrawOdds`, `piledSpecialOdds`):** Plain-JSON-backed classes with `shuffleCount` tracking (drives UI shuffle animations in sync) and exact spoiler-free probabilities.
-- **Player turns & table consensus (`createTurnState`, `advanceTurn`, `placeSeats`, `createTableState`, `joinTable`, `addSeat`, `takeSeat`, `leaveTable`, `startVote`, `castVote`, `tableVoters`, `waitingOn`):** Full turn order (skips, extra turns, passes, direction, final round) and unanimous/majority voting that never deadlocks when a player disconnects.
-- **Map drawing, erasing & pings (`SketchStore`, `eraseStrokesAt`, `eraseStrokesAlong`, `simplifyStroke`, `encodeStrokes`, `decodeStrokes`, `parseSketchMsg`, `parseCursorPresence`):** Batched pen chunks, swept disc erasing, quantized delta stroke compression, and validated wire protocol.
+- **Player turns & table consensus (`createTurnState`, `advanceTurn`, `placeSeats`, `createTableState`, `joinTable`, `addSeat`, `takeSeat`, `leaveTable`, `startVote`, `castVote`, `tableVoters`, `waitingOn`, `resolvePlayerColor`, `resolvePlayerName`):** Full turn order (skips, extra turns, passes, direction, final round) and unanimous/majority voting that never deadlocks when a player disconnects.
+- **Map drawing, erasing & pings (`SketchStore`, `eraseStrokesAt`, `eraseStrokesAlong`, `simplifyStroke`, `encodeStrokes`, `decodeStrokes`, `parseSketchMsg`, `parseCursorPresence`):** Batched pen chunks, swept disc erasing, quantized delta stroke compression, validated wire protocol, and unified overlay view types (`DrawingLayer`, `MapPingView`, `UiPingView`, `RemoteCursorView`).
+- **Board geometry & layout (`distanceToSegment`, `segmentsCross`, `crossesLineSegment`, `polylinesCross`, `polylinesRunAlongside`, `polylineRunsOver`, `polylineCrossingsCount`, `samplePolyline`, `layoutMapLabels`, `layoutMapNotes`):** Simulation-of-Simplicity crossings, arc-length polyline sampling, non-overlapping map label/note placement.
+- **Document search (`searchWords`, `matchesAllWords`, `highlightMatches`, `searchChapters`):** Multi-word AND search and highlighted runs for rulebooks, glossaries, and intel dossiers.
 - **Shared TS/CSS design tokens (`defineTokens`, `createCssTokenBridge`, `cssVar`, `verifyCssHasTokens`, `DEFAULT_Z_LAYERS`, `inkOn`):** Single-source-of-truth token generation or CSS-first drift verification.
 - **Debugging (`createDebugController`, `createMemoryDebugStorage`):** Named checkpoints, snapshot save/load, command checking, and recent transition traces.
 
 ### `@stefan.inc/boardgame-engine/browser` (DOM & Web APIs — framework-free)
 
 - **CSS tokens (`readCssToken`, `readCssDurationMs`, `readCssNumber`, `applyTokensToStyleTag`)**
-- **Asset loader & idle preloader (`createAssetLoader`, `imageAsset`, `jsonAsset`, `textAsset`, `bufferAsset`, `fontAsset`, `customAsset`):** Deduplicated loading, `img.decode()`, retry on error, concurrency cap, groups/priorities, and `requestIdleCallback` preloading.
-- **UI element pinging (`targetsAt`, `resolvePingElement`, `scrollClip`, `topModal`):** Semantic `data-ping` / `data-ping-group` / `data-ping-fallback` hit-testing across arbitrary screen sizes and scrollable containers.
+- **Asset loader & idle preloader (`createAssetLoader`, `imageAsset`, `jsonAsset`, `textAsset`, `bufferAsset`, `fontAsset`, `customAsset`):** Deduplicated loading, `img.decode()`, retry on error, concurrency cap, groups/priorities, and `scheduleIdle` preloading.
+- **UI element pinging (`pingAttrs`, `targetsAt`, `resolvePingElement`, `scrollClip`, `topModal`, `DEFAULT_MODAL_SELECTOR`):** Semantic `data-ping` / `data-ping-group` / `data-ping-fallback` hit-testing across arbitrary screen sizes and scrollable containers.
 - **Remote pointer tracking (`CursorTracker`):** Frame-coalesced presence with automatic idle-label fade.
-- **Tabletop ergonomics (`isTyping`, `Covers`, `ViewState`, `bindWindowActivity`, `prefersReducedMotion`, `flyTo`, `destination`, `computeFlipTransform`, `GonePlayerTracker`)**
+- **Tabletop ergonomics (`createTabletopKeyHandler`, `bindTabletopKeys`, `isTyping`, `isModalOpen`, `Covers`, `ViewState`, `blockAutofill`, `bindWindowActivity`, `prefersReducedMotion`, `downloadJson`, `readJsonFile`, `flyTo`, `destination`, `computeFlipTransform`, `GonePlayerTracker`, `scheduleIdle`)**
 - **Web Audio (`createAudioEngine`, `playNoiseBurstOn`):** Idle-warmed `AudioContext`, compressor, mixer buses, looped white/pink/brown noise buffers, impulse-response reverbs, and gesture unlock.
 - **IndexedDB replay library (`createReplayLibrary`)**
-- **Networked tabletop session (`createTabletopSession`, `parseTabletopWireMsg`):** Bridges a game engine with `@stefan.inc/game-networking`, `SketchStore`, `CursorTracker`, recordings, and `DebugController`.
+- **Networked tabletop session (`createTabletopSession`, `parseTabletopWireMsg`):** Structurally typed against `@stefan.inc/game-networking` (so offline games never need it installed); bridges game rules, `SketchStore`, `CursorTracker`, recordings, and `DebugController`.
 
 ### `@stefan.inc/boardgame-engine/svelte` (Svelte 5)
 
-- **Reactive controllers:** `SvelteSketch`, `MapTools`, `HoverTip`, `CueSequencer`, `createSvelteAssetLoader`, `createAnnouncements`, `SvelteTabletopSession`, `provideCovers`/`closeOnEscape`, `provideViewState`/`keepViewState`.
-- **Drop-in components:** `DeckPile` (with two-half riffle shuffle animation), `UiPings`, `SketchOverlay2D`, `Beacon`, `VoteButton`, `Scrim`, `HandFan`, `TurnInterlude`, `ReplayTransport`.
+- **Reactive controllers & utilities:** `SvelteSketch`, `MapTools`, `HoverTip`, `CueSequencer`, `createSvelteAssetLoader`, `createAnnouncements`, `AudioSettings`, `measurePanels`, `SvelteTabletopSession`, `ReplaySession`, `provideCovers`/`closeOnEscape`, `provideViewState`/`keepViewState`, `dealCard`, `DEFAULT_TABLETOP_HOTKEYS`.
+- **Drop-in components (with `.svelte.d.ts` declarations):** `DeckPile` (with two-half riffle shuffle animation), `UiPings`, `SketchOverlay2D`, `Beacon`, `VoteButton`, `Scrim`, `HandFan`, `CardSpread`, `TopTip`, `Announcements`, `AudioMenu`, `CloseButton`, `HotkeysModal`, `CrashScreen`, `TurnInterlude`, `ReplayTransport`, `ReplayBubble`, `ReplayCaption`.
 
 ### `@stefan.inc/boardgame-engine/three` & `/threlte` (Optional 3D board helpers)
 
 - `./three`: `fitBoard`, `focusBoard`, `screenOf`
-- `./threlte`: `restWhenStill`, `Drawings3D`, `MapPing3D`, `RemoteCursor3D`
+- `./threlte`: `restWhenStill`, `Drawings3D`, `MapPing3D`, `RemoteCursor3D`, `Pop3D`, `Ring3D`, `Pulse3D`
 
 ## Development
 

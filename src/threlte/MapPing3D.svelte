@@ -3,11 +3,11 @@
   import { HTML } from "@threlte/extras";
   import { onMount } from "svelte";
   import type { Mesh, MeshBasicMaterial } from "three";
+  import type { MapPingView } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
-  import type { MapPing3DView } from "./types.ts";
 
   type Props = {
-    ping: MapPing3DView;
+    ping: MapPingView;
     elevation?: number;
     waveMs?: number;
     fadeMs?: number;

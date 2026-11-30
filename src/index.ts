@@ -77,7 +77,7 @@ export {
   REPLAY_SPEEDS,
   saidAt,
 } from "./core/replay.ts";
-export type { ReplayMarker, SaidNote } from "./core/replay.ts";
+export type { ReplayCaptionStep, ReplayMarker, SaidNote } from "./core/replay.ts";
 
 export {
   Deck,
@@ -127,6 +127,8 @@ export {
   isPlayerSeated,
   joinTable,
   leaveTable,
+  resolvePlayerColor,
+  resolvePlayerName,
   seatsOfPlayer,
   setReady,
   sortSeats,
@@ -139,6 +141,7 @@ export {
   waitingOn,
 } from "./core/table.ts";
 export type {
+  PlayerDirectory,
   SeatedPlayer,
   TableState,
   TableVote,
@@ -166,17 +169,50 @@ export {
 export type {
   CursorPresence,
   CursorTool,
+  DrawingLayer,
   EncodedStroke,
   EncodedStrokeSet,
   MapPing,
+  MapPingView,
   Point2D,
+  RemoteCursorView,
   SketchMsg,
   SketchScheduler,
   SketchSnapshot,
   SketchStoreOptions,
   Stroke,
   UiPing,
+  UiPingView,
 } from "./core/sketch.ts";
+
+export {
+  crossesLineSegment,
+  DEFAULT_NOTE_ANGLES,
+  distanceToSegment,
+  layoutMapLabels,
+  layoutMapNotes,
+  polylineCrossingsCount,
+  polylineRunsOver,
+  polylinesCross,
+  polylinesRunAlongside,
+  samplePolyline,
+  segmentIntersection,
+  segmentsCross,
+  WEST_NOTE_ANGLES,
+} from "./core/geometry.ts";
+export type {
+  Box2D,
+  LayoutMapLabelsOptions,
+  LayoutMapNotesOptions,
+  MapLabelNode,
+  MapLabelPlacement,
+  MapLabelSlot,
+  MapNoteItem,
+  SampledPolyline,
+} from "./core/geometry.ts";
+
+export { highlightMatches, matchesAllWords, searchChapters, searchWords } from "./core/search.ts";
+export type { HighlightRun, SearchableChapter, SearchableSection } from "./core/search.ts";
 
 export {
   createCssTokenBridge,

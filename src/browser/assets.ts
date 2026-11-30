@@ -1,3 +1,5 @@
+import { scheduleIdle } from "./idle.ts";
+
 export type AssetPriority = "critical" | "normal" | "lazy";
 
 export type AssetStatus = "idle" | "loading" | "loaded" | "error";
@@ -169,11 +171,6 @@ export type AssetLoader<M extends AssetManifest> = {
   dispose: () => void;
 };
 
-type IdleCallbackWindow = {
-  requestIdleCallback?: (cb: (deadline: { timeRemaining: () => number }) => void, opts?: { timeout: number }) => number;
-  cancelIdleCallback?: (id: number) => void;
-};
-
 export function createAssetLoader<const M extends AssetManifest>(
   manifest: M,
   options?: { concurrency?: number },
@@ -293,37 +290,28 @@ export function createAssetLoader<const M extends AssetManifest>(
           : keysOrGroup;
     const queue = keys.filter((key) => statuses.get(key) === "idle");
     let cancelled = false;
-    let handle: number | ReturnType<typeof setTimeout> | null = null;
-    const win = globalThis as unknown as IdleCallbackWindow;
+    let cancelPending: (() => void) | null = null;
 
     const schedule = () => {
       if (cancelled || controller.signal.aborted || queue.length === 0) return;
-      const run = () => {
-        handle = null;
-        if (cancelled || controller.signal.aborted) return;
-        const next = queue.shift();
-        if (!next) return;
-        void load(next)
-          .catch(() => {})
-          .finally(() => schedule());
-      };
-      if (typeof win.requestIdleCallback === "function") {
-        handle = win.requestIdleCallback(run, { timeout: 2000 });
-      } else {
-        handle = setTimeout(run, 120);
-      }
+      cancelPending = scheduleIdle(
+        () => {
+          cancelPending = null;
+          if (cancelled || controller.signal.aborted) return;
+          const next = queue.shift();
+          if (!next) return;
+          void load(next)
+            .catch(() => {})
+            .finally(() => schedule());
+        },
+        { timeout: 2000, fallbackDelayMs: 120 },
+      );
     };
 
     const cancel = () => {
       cancelled = true;
-      if (handle !== null) {
-        if (typeof win.cancelIdleCallback === "function" && typeof handle === "number") {
-          win.cancelIdleCallback(handle);
-        } else {
-          clearTimeout(handle as ReturnType<typeof setTimeout>);
-        }
-        handle = null;
-      }
+      cancelPending?.();
+      cancelPending = null;
       idleCancels.delete(cancel);
     };
 

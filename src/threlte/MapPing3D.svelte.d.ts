@@ -1,8 +1,8 @@
 import type { Component } from "svelte";
-import type { MapPing3DView } from "./types.ts";
+import type { MapPingView } from "../core/sketch.ts";
 
 export type MapPing3DProps = {
-  ping: MapPing3DView;
+  ping: MapPingView;
   elevation?: number;
   waveMs?: number;
   fadeMs?: number;

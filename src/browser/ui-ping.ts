@@ -1,16 +1,11 @@
+import type { UiPingView } from "../core/sketch.ts";
+
+export type { UiPingView };
+
 export type PingHit =
   | { kind: "ui"; targets: string[] }
   | { kind: "board" }
   | { kind: "none" };
-
-export type UiPingView = {
-  id: string;
-  targets: string[];
-  color: string;
-  name: string | null;
-  createdAt: number;
-  duration: number;
-};
 
 export type UiPingDomOptions = {
   boardSelector?: string;
@@ -20,10 +15,43 @@ export type UiPingDomOptions = {
   maxTargets?: number;
 };
 
-const DEFAULT_MODAL_SELECTOR = '[aria-modal="true"], [data-table-modal]';
+export const DEFAULT_MODAL_SELECTOR = '[aria-modal="true"], [data-table-modal]';
 const DEFAULT_BOARD_SELECTOR = "[data-board], .board";
 const DEFAULT_IGNORE_BOARD_SELECTOR = "[data-no-board-ping], .ring";
 const DEFAULT_REACHABLE_SELECTOR = "header.bar, [data-ping-always-reachable]";
+
+export type PingAttributes = {
+  "data-ping"?: string;
+  "data-ping-group"?: string;
+  "data-ping-fallback"?: string;
+};
+
+// Spreadable HTML data attributes marking any control or container as a Tab-ping target.
+export function pingAttrs(
+  target?: string | null,
+  options?: {
+    group?: string | readonly string[];
+    fallback?: string | readonly string[];
+  },
+): PingAttributes {
+  const out: PingAttributes = {};
+  if (target) out["data-ping"] = target;
+  if (options?.group) {
+    const joined =
+      typeof options.group === "string"
+        ? options.group
+        : options.group.filter(Boolean).join(" ");
+    if (joined) out["data-ping-group"] = joined;
+  }
+  if (options?.fallback) {
+    const joined =
+      typeof options.fallback === "string"
+        ? options.fallback
+        : options.fallback.filter(Boolean).join(" ");
+    if (joined) out["data-ping-fallback"] = joined;
+  }
+  return out;
+}
 
 export function topModal(selector = DEFAULT_MODAL_SELECTOR): Element | null {
   const modals = document.querySelectorAll(selector);

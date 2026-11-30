@@ -1,4 +1,7 @@
-export type Point2D = { x: number; y: number };
+import { distanceToSegment } from "./geometry.ts";
+import type { Point2D } from "./geometry.ts";
+
+export type { Point2D };
 
 export type Stroke = {
   id: string;
@@ -24,6 +27,42 @@ export type UiPing = {
   targets: string[];
   createdAt: number;
   duration: number;
+};
+
+// Shared renderer-agnostic overlay view types consumed by 2D SVG (`./svelte`) and 3D (`./threlte`) layers.
+export type DrawingLayer = {
+  id: string;
+  color: string;
+  strokes: readonly Stroke[];
+};
+
+export type MapPingView = {
+  id: string;
+  x: number;
+  y: number;
+  color: string;
+  name: string | null;
+  createdAt: number;
+  duration: number;
+};
+
+export type UiPingView = {
+  id: string;
+  targets: string[];
+  color: string;
+  name: string | null;
+  createdAt: number;
+  duration: number;
+};
+
+export type RemoteCursorView = {
+  id: string;
+  x: number;
+  y: number;
+  color: string;
+  name: string;
+  tool?: CursorTool;
+  resting?: boolean;
 };
 
 export type SketchMsg =
@@ -200,15 +239,6 @@ export function eraseStrokesAlong(
   return { strokes: anyChanged ? [...current] : [...strokes], changed: anyChanged };
 }
 
-function pointToSegmentDistance(point: Point2D, start: Point2D, end: Point2D): number {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const lenSq = dx * dx + dy * dy;
-  if (lenSq < 1e-12) return dist(point, start);
-  const t = Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lenSq));
-  return Math.hypot(point.x - (start.x + t * dx), point.y - (start.y + t * dy));
-}
-
 // Ramer-Douglas-Peucker polyline simplification for compact stroke storage.
 export function simplifyStroke(points: readonly Point2D[], tolerance: number): Point2D[] {
   if (points.length <= 2 || tolerance <= 0) return [...points];
@@ -217,7 +247,7 @@ export function simplifyStroke(points: readonly Point2D[], tolerance: number): P
   const first = points[0]!;
   const last = points[points.length - 1]!;
   for (let i = 1; i < points.length - 1; i++) {
-    const d = pointToSegmentDistance(points[i]!, first, last);
+    const d = distanceToSegment(points[i]!, first, last);
     if (d > maxDist) {
       maxDist = d;
       splitIndex = i;

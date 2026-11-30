@@ -11,6 +11,14 @@ export type ReplayMarker<Kind extends string = string> = {
   label: string;
 };
 
+export type ReplayCaptionStep = {
+  readonly frame: number;
+  readonly who: string | null;
+  readonly by: string | null;
+  readonly text: string;
+  readonly results?: readonly { readonly tone: string; readonly text: string }[];
+};
+
 export const DEFAULT_NOTE_LINGER: Readonly<Record<RecordNoteKind, number>> = {
   why: 5,
   chat: 3,

@@ -1,13 +1,12 @@
 <script lang="ts">
-  import type { Point2D } from "../core/sketch.ts";
+  import type { DrawingLayer, MapPingView, Point2D, RemoteCursorView } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
-  import type { DrawingLayer2D, MapPing2D, RemoteCursor2D } from "./types.ts";
 
   type Props = {
     viewBox: string;
-    drawings?: readonly DrawingLayer2D[];
-    pings?: readonly MapPing2D[];
-    cursors?: readonly RemoteCursor2D[];
+    drawings?: readonly DrawingLayer[];
+    pings?: readonly MapPingView[];
+    cursors?: readonly RemoteCursorView[];
     strokeWidth?: number;
     outlineWidth?: number;
     eraserPreview?: { x: number; y: number; radius: number } | null;
@@ -220,6 +219,21 @@
     100% {
       transform: scale(3.4);
       opacity: 0;
+    }
+  }
+
+  :global(html[data-window-inactive]) .ping-wave {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ping-wave {
+      animation: none;
+      opacity: 0.45;
+    }
+    .remote-cursor,
+    .cursor-label {
+      transition: none;
     }
   }
 </style>

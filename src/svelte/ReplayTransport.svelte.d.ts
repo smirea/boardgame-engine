@@ -17,7 +17,7 @@ export type ReplayTransportProps = {
   follow?: string | null;
   keysOpen?: boolean;
   shortcuts?: readonly [string, string][];
-  go: (frame: number) => void;
+  onseek: (frame: number) => void;
   onplay: () => void;
   onspeed: () => void;
   onturn: (direction: -1 | 1) => void;

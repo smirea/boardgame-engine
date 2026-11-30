@@ -454,4 +454,22 @@
       transform: translateY(3px);
     }
   }
+
+  :global(html[data-window-inactive]) .frame,
+  :global(html[data-window-inactive]) .glow,
+  :global(html[data-window-inactive]) .ripple,
+  :global(html[data-window-inactive]) .tag-wrap,
+  :global(html[data-window-inactive]) .offscreen-badge {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame,
+    .glow,
+    .ripple,
+    .tag-wrap,
+    .offscreen-badge {
+      animation: none;
+    }
+  }
 </style>

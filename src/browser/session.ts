@@ -18,6 +18,7 @@ import type {
 import type { StackFrame, StackTransition } from "../core/stack.ts";
 import { CursorTracker } from "./cursors.ts";
 import type { TrackedCursor } from "./cursors.ts";
+import { scheduleIdle } from "./idle.ts";
 
 // Structurally compatible with `@stefan.inc/game-networking`'s `Session` and `HostSession`
 // without requiring it to be installed in offline-only games.
@@ -186,10 +187,6 @@ export type TabletopSession<
   close: () => void;
 };
 
-type IdleWin = {
-  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-};
-
 // Bridges game rules, `@stefan.inc/game-networking`, live map sketches/pings, remote cursors, recordings, and DEBUG.
 export function createTabletopSession<
   State,
@@ -214,6 +211,7 @@ export function createTabletopSession<
   let record: GameRecording<State, Cmd> | null = config.initialRecord ?? null;
   let recordAsks: ((json: string | null) => void)[] = [];
   let drawingsTimer: ReturnType<typeof setTimeout> | null = null;
+  let cancelDrawingsIdle: (() => void) | null = null;
   const listeners = new Set<(snap: TabletopSessionSnapshot<State>) => void>();
 
   const cursors = new CursorTracker();
@@ -243,21 +241,28 @@ export function createTabletopSession<
   };
 
   const flushDrawingsSave = () => {
-    if (drawingsTimer === null) return;
-    clearTimeout(drawingsTimer);
-    drawingsTimer = null;
+    if (drawingsTimer === null && cancelDrawingsIdle === null) return;
+    if (drawingsTimer !== null) {
+      clearTimeout(drawingsTimer);
+      drawingsTimer = null;
+    }
+    cancelDrawingsIdle?.();
+    cancelDrawingsIdle = null;
     config.onPersistDrawings?.(sketch.drawings);
   };
 
   const scheduleDrawingsSave = () => {
-    if (!config.isHost || !config.onPersistDrawings || drawingsTimer !== null) return;
+    if (
+      !config.isHost ||
+      !config.onPersistDrawings ||
+      drawingsTimer !== null ||
+      cancelDrawingsIdle !== null
+    ) {
+      return;
+    }
     drawingsTimer = setTimeout(() => {
-      const idleWin = globalThis as unknown as IdleWin;
-      if (typeof idleWin.requestIdleCallback === "function") {
-        idleWin.requestIdleCallback(flushDrawingsSave, { timeout: 2000 });
-      } else {
-        flushDrawingsSave();
-      }
+      drawingsTimer = null;
+      cancelDrawingsIdle = scheduleIdle(flushDrawingsSave, { timeout: 2000, fallbackDelayMs: 0 });
     }, drawingsDebounceMs);
   };
 

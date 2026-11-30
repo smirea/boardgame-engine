@@ -2,11 +2,10 @@
   import { T, useThrelte } from "@threlte/core";
   import { onDestroy } from "svelte";
   import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
-  import type { Point2D } from "../core/sketch.ts";
-  import type { DrawingLayer3D } from "./types.ts";
+  import type { DrawingLayer, Point2D } from "../core/sketch.ts";
 
   type Props = {
-    drawings: readonly DrawingLayer3D[];
+    drawings: readonly DrawingLayer[];
     y?: number;
     radius?: number;
     outlineRadius?: number;

@@ -274,4 +274,16 @@
       transform: none;
     }
   }
+
+  :global(html[data-window-inactive]) .pile.ready .stack,
+  :global(html[data-window-inactive]) .riffle-card {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pile.ready .stack,
+    .riffle-card {
+      animation: none;
+    }
+  }
 </style>

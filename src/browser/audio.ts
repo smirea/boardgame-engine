@@ -1,3 +1,5 @@
+import { scheduleIdle } from "./idle.ts";
+
 export type NoiseColor = "white" | "pink" | "brown";
 
 export type AudioMixerSettings = {
@@ -160,10 +162,6 @@ export function playNoiseBurstOn(g: AudioGraph, opts: NoiseBurstOptions): void {
   src.start(t, offset, opts.duration + 0.04);
 }
 
-type IdleWindow = {
-  requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-};
-
 // Idle-warmed Web Audio graph with compressor, mixer buses, procedural noise buffers, reverbs, and gesture unlock.
 export function createAudioEngine(initial?: Partial<AudioMixerSettings>): AudioEngine {
   let settings: AudioMixerSettings = { ...DEFAULT_SETTINGS, ...initial };
@@ -175,6 +173,7 @@ export function createAudioEngine(initial?: Partial<AudioMixerSettings>): AudioE
   let disposed = false;
   const unlockCallbacks = new Set<() => void>();
   let unbindUnlock: (() => void) | null = null;
+  let cancelWarm: (() => void) | null = null;
 
   const applyGains = () => {
     if (!graph) return;
@@ -276,12 +275,8 @@ export function createAudioEngine(initial?: Partial<AudioMixerSettings>): AudioE
 
   // Builds noise buffers and reverb IRs piece by piece while idle so the first click never drops frames.
   const warmGraph = () => {
-    const idleWin = globalThis as unknown as IdleWindow;
-    const soon = (run: () => void) =>
-      typeof idleWin.requestIdleCallback === "function"
-        ? idleWin.requestIdleCallback(run, { timeout: 4000 })
-        : setTimeout(run, 200);
     const next = () => {
+      cancelWarm = null;
       if (disposed || graph) return;
       building ??= startGraph();
       if (!building) return;
@@ -291,9 +286,9 @@ export function createAudioEngine(initial?: Partial<AudioMixerSettings>): AudioE
         return;
       }
       piece();
-      soon(next);
+      cancelWarm = scheduleIdle(next, { timeout: 4000, fallbackDelayMs: 200 });
     };
-    soon(next);
+    cancelWarm = scheduleIdle(next, { timeout: 4000, fallbackDelayMs: 200 });
   };
 
   const active = (): AudioGraph | null => {
@@ -350,6 +345,8 @@ export function createAudioEngine(initial?: Partial<AudioMixerSettings>): AudioE
     },
     dispose: () => {
       disposed = true;
+      cancelWarm?.();
+      cancelWarm = null;
       unbindUnlock?.();
       unbindUnlock = null;
       if (typeof document !== "undefined") {

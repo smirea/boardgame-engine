@@ -1,3 +1,5 @@
+import { DEFAULT_MODAL_SELECTOR, topModal } from "./ui-ping.ts";
+
 const NON_TEXT_INPUT_TYPES = new Set([
   "range",
   "checkbox",
@@ -36,8 +38,8 @@ export function isOnButton(event: KeyboardEvent): boolean {
   return event.composedPath()[0] instanceof HTMLButtonElement;
 }
 
-export function isModalOpen(selector = '[aria-modal="true"], [data-table-modal]'): boolean {
-  return Boolean(document.querySelector(selector));
+export function isModalOpen(selector = DEFAULT_MODAL_SELECTOR): boolean {
+  return topModal(selector) !== null;
 }
 
 // LIFO Escape handler stack so only the topmost open cover/dialog responds to Escape.

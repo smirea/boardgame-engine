@@ -25,13 +25,32 @@ export type {
   AssetValueOf,
 } from "./assets.ts";
 
-export { resolvePingElement, scrollClip, targetsAt, topModal } from "./ui-ping.ts";
-export type { PingHit, UiPingDomOptions, UiPingView } from "./ui-ping.ts";
+export {
+  DEFAULT_MODAL_SELECTOR,
+  pingAttrs,
+  resolvePingElement,
+  scrollClip,
+  targetsAt,
+  topModal,
+} from "./ui-ping.ts";
+export type { PingAttributes, PingHit, UiPingDomOptions, UiPingView } from "./ui-ping.ts";
+export type { DrawingLayer, MapPingView, RemoteCursorView } from "../core/sketch.ts";
 
 export { CursorTracker } from "./cursors.ts";
 export type { CursorTrackerOptions, TrackedCursor } from "./cursors.ts";
 
 export { Covers, isInAttribute, isModalOpen, isOnButton, isTyping, ViewState } from "./keys.ts";
+
+export { bindTabletopKeys, createTabletopKeyHandler } from "./tabletop-keys.ts";
+export type {
+  TabletopKeyConfig,
+  TabletopKeyHandlers,
+  TabletopToolsLike,
+} from "./tabletop-keys.ts";
+
+export { blockAutofill } from "./autofill.ts";
+export { downloadJson, readJsonFile } from "./download.ts";
+export { scheduleIdle } from "./idle.ts";
 
 export { bindWindowActivity, prefersReducedMotion } from "./motion.ts";
 

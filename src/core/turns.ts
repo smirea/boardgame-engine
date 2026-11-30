@@ -56,14 +56,24 @@ export function seatOrderFrom<SeatId extends string>(
   return Array.from({ length: len }, (_, i) => seats[(start + i * direction + len * len) % len]!);
 }
 
+function stepCursor(
+  cursor: number,
+  direction: TurnDirection,
+  count: number,
+): { cursor: number; wrapped: boolean } {
+  const next = (cursor + direction + count) % count;
+  const wrapped = (direction === 1 && next <= cursor) || (direction === -1 && next >= cursor);
+  return { cursor: next, wrapped };
+}
+
 export function peekNextTurn<SeatId extends string>(
   turns: Readonly<TurnState<SeatId>>,
 ): { seat: SeatId; index: number; isExtra: boolean; wrappedRound: boolean } | null {
+  if (turns.finalRound && turns.finalRound.remaining <= 0) return null;
   const count = turns.seats.length;
   if (count === 0) return null;
 
-  if (turns.extraTurns.length > 0) {
-    const extra = turns.extraTurns[0]!;
+  for (const extra of turns.extraTurns) {
     const idx = turns.seats.indexOf(extra);
     if (idx !== -1) {
       return { seat: extra, index: idx, isExtra: true, wrappedRound: false };
@@ -76,17 +86,11 @@ export function peekNextTurn<SeatId extends string>(
   const passed = new Set(turns.passed);
 
   for (let step = 0; step < count; step++) {
-    const prev = cursor;
-    cursor = (cursor + turns.direction + count) % count;
-    if (
-      (turns.direction === 1 && cursor <= prev) ||
-      (turns.direction === -1 && cursor >= prev)
-    ) {
-      wrappedRound = true;
-    }
+    const moved = stepCursor(cursor, turns.direction, count);
+    cursor = moved.cursor;
+    if (moved.wrapped) wrappedRound = true;
     const candidate = turns.seats[cursor]!;
-    if (passed.has(candidate)) continue;
-    if (skipped.has(candidate)) continue;
+    if (passed.has(candidate) || skipped.has(candidate)) continue;
     return { seat: candidate, index: cursor, isExtra: false, wrappedRound };
   }
 
@@ -100,7 +104,7 @@ export function advanceTurn<SeatId extends string>(
     return null;
   }
 
-  if (turns.extraTurns.length > 0) {
+  while (turns.extraTurns.length > 0) {
     const extra = turns.extraTurns.shift()!;
     const idx = turns.seats.indexOf(extra);
     if (idx !== -1) {
@@ -111,18 +115,14 @@ export function advanceTurn<SeatId extends string>(
   }
 
   const count = turns.seats.length;
+  if (count === 0) return null;
   let cursor = turns.activeIndex;
   let wrappedRound = false;
 
   for (let step = 0; step < count; step++) {
-    const prev = cursor;
-    cursor = (cursor + turns.direction + count) % count;
-    if (
-      (turns.direction === 1 && cursor <= prev) ||
-      (turns.direction === -1 && cursor >= prev)
-    ) {
-      wrappedRound = true;
-    }
+    const moved = stepCursor(cursor, turns.direction, count);
+    cursor = moved.cursor;
+    if (moved.wrapped) wrappedRound = true;
     const candidate = turns.seats[cursor]!;
     if (turns.passed.includes(candidate)) continue;
     const skipIdx = turns.skipped.indexOf(candidate);

@@ -1,8 +1,8 @@
 import type { Component } from "svelte";
-import type { RemoteCursor3DView } from "./types.ts";
+import type { RemoteCursorView } from "../core/sketch.ts";
 
 export type RemoteCursor3DProps = {
-  cursor: RemoteCursor3DView;
+  cursor: RemoteCursorView;
   tipY?: number;
   restAfterMs?: number;
 };
