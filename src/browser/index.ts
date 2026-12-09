@@ -109,3 +109,10 @@ export type {
   TabletopSessionSnapshot,
   TabletopWireMsg,
 } from "./session.ts";
+
+export {
+  registerTrailerCapture,
+  TrailerAudioPlayer,
+  waitAnimationFrame,
+} from "./video-player.ts";
+export type { TrailerAudioPlayerOptions, TrailerCaptureApi } from "./video-player.ts";

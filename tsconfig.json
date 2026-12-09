@@ -26,6 +26,7 @@
     "src/core/**/*",
     "src/browser/**/*",
     "src/three/**/*",
+    "src/video-export/**/*",
     "src/vite/**/*",
     "scripts/**/*",
     ".github/scripts/**/*"

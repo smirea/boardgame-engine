@@ -21,6 +21,8 @@ Ships TypeScript and Svelte 5 source directly with zero build step and cleanly s
 - **Document search (`searchWords`, `matchesAllWords`, `highlightMatches`, `searchChapters`):** Multi-word AND search and highlighted runs for rulebooks, glossaries, and intel dossiers.
 - **Shared TS/CSS design tokens (`defineTokens`, `createCssTokenBridge`, `cssVar`, `verifyCssHasTokens`, `DEFAULT_Z_LAYERS`, `inkOn`):** Single-source-of-truth token generation or CSS-first drift verification.
 - **Debugging (`createDebugController`, `createMemoryDebugStorage`):** Named checkpoints, snapshot save/load, command checking, and recent transition traces.
+- **Video & trailer timeline builder (`createVideoTimeline`, `cameraPose3D`, `VIDEO_EASINGS`, `formatVideoTimecode`, `clamp01`, `lerp`, `smoothstep`):** Declarative multi-track timeline compiling sequential shots, shot-anchored spliced voice clips, FX cues (camera shake + flash impulses), motion spans, supercards, multi-keyframe camera interpolation, O(N + voices) sidechain ducking envelopes, and fail-fast collision validation.
+- **Deterministic stereo video audio engine (`StereoBus`, `mixSplicedVoices`, `masterVideoMix`, `encodeWav16`, `midiToHz`, `createAudioRng`, `VIDEO_AUDIO_SAMPLE_RATE`):** L1-cache-resident circular ring-buffer cross-coupled hall reverb (bounded feedback + DC blocker), sample-accurate voice clip splicing with linear resampling/cosine fades/optional radio EQ, 3-stem ducked mastering with `tanh` soft-clipping and `-1 dBFS` peak normalization, and RIFF WAV16 encoding.
 
 ### `@stefan.inc/boardgame-engine/browser` (DOM & Web APIs — framework-free)
 
@@ -31,11 +33,12 @@ Ships TypeScript and Svelte 5 source directly with zero build step and cleanly s
 - **Tabletop ergonomics (`createTabletopKeyHandler`, `bindTabletopKeys`, `isTyping`, `isModalOpen`, `Covers`, `ViewState`, `blockAutofill`, `bindWindowActivity`, `prefersReducedMotion`, `downloadJson`, `readJsonFile`, `flyTo`, `destination`, `computeFlipTransform`, `GonePlayerTracker`, `scheduleIdle`)**
 - **IndexedDB replay library (`createReplayLibrary`)**
 - **Networked tabletop session (`createTabletopSession`, `parseTabletopWireMsg`):** Structurally typed against `@stefan.inc/game-networking` (so offline games never need it installed); bridges game rules, `SketchStore`, `CursorTracker`, recordings, and `DebugController`.
+- **Trailer playback & capture (`TrailerAudioPlayer`, `registerTrailerCapture`, `waitAnimationFrame`):** Synchronized 3-stem (Music/SFX/Voices) Web Audio playback with parallel asset decoding, stem muting, and speed control, plus `window.__trailer` deterministic frame-capture registration.
 
 ### `@stefan.inc/boardgame-engine/svelte` (Svelte 5)
 
 - **Reactive controllers & utilities:** `SvelteSketch`, `MapTools`, `HoverTip`, `CueSequencer`, `createSvelteAssetLoader`, `createAnnouncements`, `measurePanels`, `SvelteTabletopSession`, `ReplaySession`, `pingable` (sets `data-ping*` and registers rich Feedback Engine nodes in one attachment), `pingAttrs`, `connectPingFeedback`, `describePingElement`, `provideCovers`/`closeOnEscape`, `provideViewState`/`keepViewState`, `dealCard`, `DEFAULT_TABLETOP_HOTKEYS`.
-- **Drop-in components (with `.svelte.d.ts` declarations):** `DeckPile` (with two-half riffle shuffle animation), `UiPings`, `SketchOverlay2D`, `Beacon`, `VoteButton`, `Scrim`, `HandFan`, `CardSpread`, `TopTip`, `Announcements`, `CloseButton`, `HotkeysModal`, `CrashScreen`, `TurnInterlude`, `ReplayTransport`, `ReplayBubble`, `ReplayCaption`. Pingable components (`DeckPile`, `HandFan`, `CardSpread`, `TopTip`, `VoteButton`) automatically emit rich Feedback Engine nodes whenever ping targets are provided.
+- **Drop-in components (with `.svelte.d.ts` declarations):** `DeckPile` (with two-half riffle shuffle animation), `UiPings`, `SketchOverlay2D`, `Beacon`, `VoteButton`, `Scrim`, `HandFan`, `CardSpread`, `TopTip`, `Announcements`, `CloseButton`, `HotkeysModal`, `CrashScreen`, `TurnInterlude`, `ReplayTransport`, `ReplayBubble`, `ReplayCaption`, `TrailerWorkbench` (multi-track NLE director workbench with click/drag scrubbing, live voice caption bar, 3-stem mixer, Loop Shot, `0.5×`/`1×` playback, keyboard shortcuts, and automatic Feedback mapping). Pingable components (`DeckPile`, `HandFan`, `CardSpread`, `TopTip`, `VoteButton`, `TrailerWorkbench`) automatically emit rich Feedback Engine nodes whenever ping targets are provided.
 
 ### `@stefan.inc/boardgame-engine/feedback` & `/vite` (Optional `@stefan.inc/feedback-engine` integration)
 
@@ -46,6 +49,10 @@ Ships TypeScript and Svelte 5 source directly with zero build step and cleanly s
 
 - `./three`: `fitBoard`, `focusBoard`, `screenOf`
 - `./threlte`: `restWhenStill`, `Drawings3D`, `MapPing3D`, `RemoteCursor3D`, `Pop3D`, `Ring3D`, `Pulse3D`
+
+### `@stefan.inc/boardgame-engine/video-export` (Bun CLI headless MP4 exporter)
+
+- `./video-export`: `exportTrailerVideo`, `runTrailerExportCli`, `decodeAudioClipsWithFfmpeg` — deterministic headless Chrome (CDP + WebGL) + `ffmpeg` trailer exporter with parallel audio decoding/synthesis, fast q=96 JPEG piped frame capture (`--lossless` PNG option), lossless PNG poster & `--keyframes-only` mode, and clean signal teardown.
 
 ## Development
 

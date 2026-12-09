@@ -70,6 +70,7 @@ export { default as ReplayTransport } from "./ReplayTransport.svelte";
 export { default as Scrim } from "./Scrim.svelte";
 export { default as SketchOverlay2D } from "./SketchOverlay2D.svelte";
 export { default as TopTip } from "./TopTip.svelte";
+export { default as TrailerWorkbench } from "./TrailerWorkbench.svelte";
 export { default as TurnInterlude } from "./TurnInterlude.svelte";
 export { default as UiPings } from "./UiPings.svelte";
 export { default as VoteButton } from "./VoteButton.svelte";

@@ -255,3 +255,55 @@ export type {
   DebugControllerConfig,
   DebugStorage,
 } from "./core/debug.ts";
+
+export {
+  cameraPose3D,
+  clamp01,
+  createVideoTimeline,
+  formatVideoTimecode,
+  lerp,
+  smoothstep,
+  VIDEO_EASINGS,
+} from "./core/video-timeline.ts";
+export type {
+  ActiveVideoCue,
+  ActiveVideoSpan,
+  CameraChannels,
+  CompiledVideoCue,
+  CompiledVideoShot,
+  CompiledVideoSpan,
+  CompiledVideoSuper,
+  CompiledVideoTimeline,
+  CompiledVideoVoice,
+  Vec3Tuple,
+  VideoCameraKeyframe,
+  VideoCueInput,
+  VideoEaseName,
+  VideoShotInput,
+  VideoSpanInput,
+  VideoSuperInput,
+  VideoSuperPose,
+  VideoTimelineBuilder,
+  VideoTimeRef,
+  VideoValidateOptions,
+  VideoVoiceInput,
+} from "./core/video-timeline.ts";
+
+export {
+  createAudioRng,
+  encodeWav16,
+  masterVideoMix,
+  midiToHz,
+  mixSplicedVoices,
+  StereoBus,
+  VIDEO_AUDIO_SAMPLE_RATE,
+} from "./core/video-audio.ts";
+export type {
+  DecodedAudioClip,
+  MasterVideoMixOptions,
+  MixSplicedVoicesOptions,
+  RenderedVideoAudio,
+  StereoBuffers,
+  VideoAudioStems,
+  VideoStemToggles,
+} from "./core/video-audio.ts";
