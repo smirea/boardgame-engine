@@ -10,7 +10,9 @@ export class SvelteTabletopSession {
   uiPings = $state.raw([]);
   notice = $state(null);
   fatal = $state(null);
+  errorCode = $state(null);
   replaced = $state(false);
+  saveMeta = $state.raw(null);
 
   session;
   #unsub;
@@ -32,7 +34,9 @@ export class SvelteTabletopSession {
     this.uiPings = snap.uiPings;
     this.notice = snap.notice;
     this.fatal = snap.fatal;
+    this.errorCode = snap.errorCode;
     this.replaced = snap.replaced;
+    this.saveMeta = snap.saveMeta;
   }
 
   get selfId() {

@@ -55,6 +55,7 @@ export interface NetSessionLike<Msg, Presence, State = unknown, PeerIdT extends 
   readonly version: number;
   send(msg: Msg, to?: PeerIdT | { except: PeerIdT }): boolean;
   sendPresence(presence: Presence): void;
+  setName?(name: string): void;
   on<E extends keyof NetSessionEvents<Msg, Presence, State, PeerIdT>>(
     event: E,
     handler: NetSessionEvents<Msg, Presence, State, PeerIdT>[E],
@@ -70,11 +71,13 @@ export interface NetHostSessionLike<
 > extends NetSessionLike<Msg, Presence, State, PeerIdT> {
   readonly role: "host";
   setState(state: State): void;
+  publish?(info: unknown): void;
 }
 
 export type TabletopWireMsg<Cmd, State> =
   | { t: "command"; command: Cmd }
   | { t: "rejected"; reason: string }
+  | { t: "save-meta"; saveId: string; name: string }
   | { t: "record-ask" }
   | { t: "record"; record: GameRecording<State, Cmd> | null }
   | SketchMsg;
@@ -91,6 +94,11 @@ export function parseTabletopWireMsg<Cmd, State>(
       return msg as TabletopWireMsg<Cmd, State>;
     case "rejected":
       if (typeof msg["reason"] !== "string") throw new TypeError("malformed rejected message");
+      return msg as TabletopWireMsg<Cmd, State>;
+    case "save-meta":
+      if (typeof msg["saveId"] !== "string" || typeof msg["name"] !== "string") {
+        throw new TypeError("malformed save-meta message");
+      }
       return msg as TabletopWireMsg<Cmd, State>;
     case "record-ask":
       return { t: "record-ask" };
@@ -117,7 +125,9 @@ export type TabletopSessionSnapshot<State> = {
   readonly uiPings: readonly UiPing[];
   readonly notice: { text: string; at: number } | null;
   readonly fatal: string | null;
+  readonly errorCode: string | null;
   readonly replaced: boolean;
+  readonly saveMeta: { saveId: string; name: string } | null;
 };
 
 export type TabletopSessionConfig<
@@ -147,8 +157,9 @@ export type TabletopSessionConfig<
   gameKeyOf?: (state: State) => string | number;
   initialRecord?: GameRecording<State, Cmd> | null;
   initialDrawings?: Record<string, Stroke[]>;
+  saveMeta?: { saveId: string; name: string } | null;
   onPersistDrawings?: (drawings: Readonly<Record<string, readonly Stroke[]>>) => void;
-  onPersistState?: (state: State, save: Save) => void;
+  onPersistState?: (state: State, save: Save, meta: { saveId: string; name: string } | null) => void;
   onPersistRecord?: (record: GameRecording<State, Cmd>, state: State) => void;
   debugStorage?: DebugStorage<Save>;
   recordAskTimeoutMs?: number;
@@ -207,7 +218,9 @@ export function createTabletopSession<
   let peers: readonly NetPeerInfo[] = [];
   let notice: { text: string; at: number } | null = null;
   let fatal: string | null = null;
+  let errorCode: string | null = null;
   let replaced = false;
+  let saveMeta: { saveId: string; name: string } | null = config.saveMeta ?? null;
   let record: GameRecording<State, Cmd> | null = config.initialRecord ?? null;
   let recordAsks: ((json: string | null) => void)[] = [];
   let drawingsTimer: ReturnType<typeof setTimeout> | null = null;
@@ -227,7 +240,9 @@ export function createTabletopSession<
     uiPings: sketch.uiPings,
     notice,
     fatal,
+    errorCode,
     replaced,
+    saveMeta,
   });
 
   const emit = () => {
@@ -319,7 +334,7 @@ export function createTabletopSession<
         config.onPersistRecord?.(record, after);
       }
     }
-    config.onPersistState?.(after, config.toSave(after));
+    config.onPersistState?.(after, config.toSave(after), saveMeta);
     if (config.hostNet && config.net.status !== "closed") {
       config.hostNet.setState(after);
     }
@@ -346,6 +361,7 @@ export function createTabletopSession<
 
   const unsubState = config.net.on("state", (nextState) => {
     currentState = nextState;
+    if (!config.isHost) config.onPersistState?.(nextState, config.toSave(nextState), saveMeta);
     emit();
   });
 
@@ -364,8 +380,10 @@ export function createTabletopSession<
 
   const unsubError = config.net.on("error", (error) => {
     if (error.code === "replaced") replaced = true;
-    if (error.fatal) fatal = error.message;
-    else console.warn(error.code, error.message);
+    if (error.fatal) {
+      fatal = error.message;
+      errorCode = error.code;
+    } else console.warn(error.code, error.message);
     emit();
   });
 
@@ -373,8 +391,19 @@ export function createTabletopSession<
     switch (msg.t) {
       case "draw-ask":
         if (!config.isHost) return;
+        if (saveMeta) {
+          config.net.send({ t: "save-meta", saveId: saveMeta.saveId, name: saveMeta.name }, from);
+        }
         config.net.send({ t: "draw-clear" }, from);
         for (const entry of sketch.whole()) config.net.send(entry, from);
+        return;
+      case "save-meta":
+        if (config.isHost) return;
+        saveMeta = { saveId: msg.saveId, name: msg.name };
+        if (currentState !== null) {
+          config.onPersistState?.(currentState, config.toSave(currentState), saveMeta);
+        }
+        emit();
         return;
       case "rejected":
         say(msg.reason);

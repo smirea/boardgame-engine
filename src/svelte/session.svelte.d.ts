@@ -26,7 +26,9 @@ export declare class SvelteTabletopSession<
   uiPings: readonly UiPing[];
   notice: { text: string; at: number } | null;
   fatal: string | null;
+  errorCode: string | null;
   replaced: boolean;
+  saveMeta: { saveId: string; name: string } | null;
   readonly session: TabletopSession<State, Save, Cmd, Frame, Ev, Cue>;
   constructor(config: TabletopSessionConfig<State, Save, Cmd, Frame, Ev, Cue, PeerIdT>);
   readonly selfId: string;

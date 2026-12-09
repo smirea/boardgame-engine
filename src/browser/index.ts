@@ -93,6 +93,27 @@ export type { FlyToOptions } from "./flight.ts";
 export { createReplayLibrary } from "./replay-library.ts";
 export type { ReplayLibrary, ReplayLibraryConfig } from "./replay-library.ts";
 
+export { createMemorySaveBackend, createSaveLibrary } from "./save-library.ts";
+export type {
+  SaveDescription,
+  SavedGameEntry,
+  SavedGameSummary,
+  SaveLibrary,
+  SaveLibraryBackend,
+  SaveLibraryConfig,
+  SaveLibraryStorageLike,
+} from "./save-library.ts";
+
+export { createLobbyClient } from "./lobby.ts";
+export type {
+  LobbyClient,
+  LobbyClientConfig,
+  LobbyRoomSessionLike,
+  LobbySnapshot,
+  LobbyTransportLike,
+  RawRoomListing,
+} from "./lobby.ts";
+
 export { GonePlayerTracker } from "./gone-tracker.ts";
 export type { GonePlayerTrackerOptions } from "./gone-tracker.ts";
 

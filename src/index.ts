@@ -307,3 +307,22 @@ export type {
   VideoAudioStems,
   VideoStemToggles,
 } from "./core/video-audio.ts";
+
+export {
+  buildLobbyRoomInfo,
+  capLobbyDrawings,
+  DEFAULT_LOBBY_CANVAS,
+  DEFAULT_LOBBY_ROOM,
+  LOBBY_PLAYER_PALETTE,
+  normalizeRoomCode,
+  parseLobbyCanvasState,
+  parseLobbyRoomInfo,
+  resolveLobbyPlayerColor,
+  sanitizeLobbyPlayerName,
+} from "./core/lobby.ts";
+export type {
+  LobbyCanvasCapOptions,
+  LobbyCanvasState,
+  LobbyRoomInfo,
+  OpenRoomListing,
+} from "./core/lobby.ts";

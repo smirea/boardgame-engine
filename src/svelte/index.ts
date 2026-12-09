@@ -24,6 +24,7 @@ export { CueSequencer } from "./cue-sequencer.svelte.js";
 export type { CueRunContext } from "./cue-sequencer.svelte.js";
 
 export { SvelteTabletopSession } from "./session.svelte.js";
+export { SvelteLobby } from "./lobby.svelte.js";
 export { ReplaySession } from "./replay-session.svelte.js";
 
 export { __bgeExplicitFeedback, __bgePingFeedback, pingable } from "./pingable.ts";
@@ -62,6 +63,14 @@ export { default as CardSpread } from "./CardSpread.svelte";
 export { default as CloseButton } from "./CloseButton.svelte";
 export { default as CrashScreen } from "./CrashScreen.svelte";
 export { default as DeckPile } from "./DeckPile.svelte";
+export { default as GameLobby } from "./GameLobby.svelte";
+export type {
+  GameLobbyProps,
+  LobbyCreateRequest,
+  LobbyError,
+  LobbyJoinRequest,
+  LobbyLabels,
+} from "./GameLobby.svelte.d.ts";
 export { default as HandFan } from "./HandFan.svelte";
 export { default as HotkeysModal } from "./HotkeysModal.svelte";
 export { default as ReplayBubble } from "./ReplayBubble.svelte";
