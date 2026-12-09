@@ -1,6 +1,6 @@
 {
   "name": "@stefan.inc/boardgame-engine",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Shared primitives for browser board games: deterministic Effect Stack engine, RNG, structured logs, diffs/replays, decks & bags, turns & table consensus, map drawing/erasing, map & UI pings with automatic Feedback Engine mapping, remote cursors, shared TS/CSS design tokens, asset preloading, and Svelte 5 / Three.js / Threlte tabletop UI.",
   "keywords": [
     "board-game",

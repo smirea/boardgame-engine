@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.4.1
+
+### Patch Changes
+
+- b5ebaa6: Convert piped JPEG frames from full-range `yuvj420p` to standard broadcast `yuv420p` (`tv` range) in `exportTrailerVideo`.
+
 ## 0.4.0
 
 ### Minor Changes
