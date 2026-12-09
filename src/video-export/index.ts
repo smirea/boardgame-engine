@@ -597,8 +597,16 @@ export async function exportTrailerVideo(
         maxrate,
         "-bufsize",
         bufsize,
-        "-pix_fmt",
-        "yuv420p",
+        ...(losslessFrames
+          ? ["-pix_fmt", "yuv420p"]
+          : [
+              "-vf",
+              "scale=in_range=full:out_range=tv,format=yuv420p",
+              "-color_range",
+              "tv",
+              "-pix_fmt",
+              "yuv420p",
+            ]),
         "-c:a",
         "aac",
         "-b:a",
