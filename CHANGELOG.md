@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.3.1
+
+### Patch Changes
+
+- bd07443: Fail fast with dev server logs in `exportTrailerVideo` when the temporary UI server exits early, and automatically retry with `--bypass-lock` when Vite 8.4+ detects another running dev server for the project.
+
 ## 0.3.0
 
 ### Minor Changes
