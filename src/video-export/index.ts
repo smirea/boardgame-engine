@@ -174,12 +174,17 @@ function findChromeBinary(): string {
   return found;
 }
 
-async function waitForHttp(url: string, timeoutMs: number): Promise<void> {
+async function waitForHttp(
+  url: string,
+  timeoutMs: number,
+  proc?: Bun.Subprocess | null,
+): Promise<{ exited: boolean }> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
+    if (proc && proc.exitCode !== null) return { exited: true };
     try {
       const res = await fetch(url);
-      if (res.ok) return;
+      if (res.ok) return { exited: false };
     } catch {
       // poll until server listens
     }
@@ -358,7 +363,7 @@ export async function exportTrailerVideo(
     if (!origin) {
       const port = 19500 + Math.floor(Math.random() * 450);
       origin = `http://127.0.0.1:${port}`;
-      const cmd = (
+      const baseCmd = (
         options.devCommand ?? [
           "bun",
           "--filter",
@@ -371,13 +376,32 @@ export async function exportTrailerVideo(
           "--strictPort",
         ]
       ).map((part) => part.replace("{port}", String(port)));
+
+      const spawnDev = async (cmd: readonly string[]) => {
+        const proc = Bun.spawn([...cmd], {
+          cwd: options.repoRoot,
+          stdout: "pipe",
+          stderr: "pipe",
+        });
+        devServer = proc;
+        const result = await waitForHttp(`${origin}${route}`, 25_000, proc);
+        if (!result.exited) return null;
+        const [outText, errText] = await Promise.all([
+          new Response(proc.stdout).text(),
+          new Response(proc.stderr).text(),
+        ]);
+        devServer = null;
+        return `${outText}\n${errText}`.trim();
+      };
+
       console.log(`Starting temporary UI server on ${origin}…`);
-      devServer = Bun.spawn(cmd, {
-        cwd: options.repoRoot,
-        stdout: "ignore",
-        stderr: "pipe",
-      });
-      await waitForHttp(`${origin}${route}`, 25_000);
+      let failureLog = await spawnDev(baseCmd);
+      if (failureLog && failureLog.includes("--bypass-lock") && !baseCmd.includes("--bypass-lock")) {
+        failureLog = await spawnDev([...baseCmd, "--bypass-lock"]);
+      }
+      if (failureLog) {
+        throw new Error(`Temporary UI server exited before becoming ready:\n${failureLog}`);
+      }
     } else {
       await waitForHttp(`${origin}${route}`, 5_000);
     }
