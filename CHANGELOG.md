@@ -1,5 +1,15 @@
 # @stefan.inc/boardgame-engine
 
+## 0.4.0
+
+### Minor Changes
+
+- 28dda52: Add open P2P multiplayer lobby and browser-local saved games library: `buildLobbyRoomInfo`/`parseLobbyRoomInfo`/`capLobbyDrawings` in core, `createSaveLibrary` and `createLobbyClient` in `./browser`, `save-meta` + `errorCode` in `createTabletopSession`, and `SvelteLobby` + `<GameLobby>` (name-first onboarding, live open games list, optional per-room passwords, local save management, and collaborative background drawing) in `./svelte`.
+
+### Patch Changes
+
+- e2088bb: Convert piped JPEG frames from full-range `yuvj420p` to standard broadcast `yuv420p` (`tv` range) during H.264 encoding for universal Safari, QuickTime, and GitHub inline video player compatibility.
+
 ## 0.3.1
 
 ### Patch Changes
