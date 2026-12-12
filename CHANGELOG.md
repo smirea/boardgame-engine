@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.4.3
+
+### Patch Changes
+
+- 2867c59: ReplayTransport now dismisses a marker tooltip as soon as its marker disappears. Games that reveal markers during playback can seek back without showing a later decision. Markers at the same position update together.
+
 ## 0.4.2
 
 ### Patch Changes
