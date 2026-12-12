@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.4.4
+
+### Patch Changes
+
+- 4453f6c: Verify browser sessions against game-networking 0.6.0, including games served through its shared Bun relay. The supported peer range is unchanged.
+
 ## 0.4.3
 
 ### Patch Changes
