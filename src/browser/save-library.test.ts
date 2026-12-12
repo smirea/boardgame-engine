@@ -21,6 +21,20 @@ function memoryStorage(): SaveLibraryStorageLike {
   };
 }
 
+const turn = (n: number) => ({ id: "c", save: { v: 1, turn: n, players: ["Bo"] } });
+
+function recoveryLibrary(backend: ReturnType<typeof createMemorySaveBackend<FakeSave>>, pendingStorage: SaveLibraryStorageLike) {
+  return createSaveLibrary<FakeSave>({
+    dbName: "recovery",
+    backend,
+    pendingStorage,
+    debounceMs: 60_000,
+    now: () => 50,
+    parseSave: parseFakeSave,
+    describe: (save) => ({ subtitle: String(save.turn), players: save.players }),
+  });
+}
+
 describe("save library", () => {
   test("saves preserve createdAt and custom names across updates and list newest-updated first", async () => {
     let clock = 1000;
@@ -88,6 +102,115 @@ describe("save library", () => {
 
     await expect(library.importJson('{"v":999}')).rejects.toThrow("invalid save");
     library.dispose();
+  });
+
+  test("a failed recovery keeps even a same-tick snapshot until all readers can open the new turn", async () => {
+    let offline = false;
+    const backend = createMemorySaveBackend<FakeSave>();
+    const storage = memoryStorage();
+    const open = () => recoveryLibrary({
+      ...backend,
+      async putEntry(summary, save) {
+        if (offline) throw new Error("Storage unavailable");
+        await backend.putEntry(summary, save);
+      },
+    }, storage);
+    const library = open();
+    await library.put(turn(4));
+    offline = true;
+    library.putSoon(turn(5), { stash: true });
+    await library.flush();
+    const reopened = open();
+    try {
+      const readers = await Promise.allSettled([library.get("c"), reopened.list(), reopened.get("c")]);
+      expect(readers.every(result => result.status === "rejected")).toBe(true);
+      offline = false;
+      expect((await reopened.get("c"))?.save.turn).toBe(5);
+      expect((await library.get("c"))?.save.turn).toBe(5);
+    } finally {
+      library.dispose();
+      reopened.dispose();
+    }
+  });
+
+  test("a new turn queued during a save survives both the earlier write and reopening the library", async () => {
+    const backend = createMemorySaveBackend<FakeSave>();
+    const pendingStorage = memoryStorage();
+    const open = () => recoveryLibrary(backend, pendingStorage);
+    const library = open();
+    const first = library.put(turn(1));
+    library.putSoon(turn(2), { stash: true });
+    await Promise.all([first, library.flush()]);
+    library.dispose();
+    const reopened = open();
+    try {
+      expect((await reopened.get("c"))?.save.turn).toBe(2);
+      const previous = reopened.put(turn(3));
+      reopened.putSoon(turn(4), { stash: true });
+      await previous;
+      expect((await reopened.get("c"))?.save.turn).toBe(4);
+    } finally {
+      reopened.dispose();
+    }
+  });
+
+  test("renaming a campaign cannot supersede a later stashed turn", async () => {
+    const backend = createMemorySaveBackend<FakeSave>();
+    const stored = memoryStorage();
+    const save = recoveryLibrary(backend, stored);
+    await save.put(turn(1));
+    const read = backend.getSummary;
+    const entered = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    backend.getSummary = async (id) => {
+      const result = await read(id);
+      entered.resolve();
+      await resume.promise;
+      return result;
+    };
+    const rename = save.rename("c", "Crew");
+    await entered.promise;
+    save.putSoon(turn(2), { stash: true });
+    resume.resolve();
+    await rename;
+    const reopened = recoveryLibrary(backend, stored);
+    try {
+      const result = await reopened.get("c");
+      expect(result?.summary.name).toBe("Crew");
+      expect(result?.save.turn).toBe(2);
+    } finally {
+      save.dispose();
+      reopened.dispose();
+    }
+  });
+
+  test("deleting a campaign cancels its queued save even while another campaign is writing", async () => {
+    const library = recoveryLibrary(createMemorySaveBackend(), memoryStorage());
+    const writing = library.put({ ...turn(1), id: "other" });
+    library.putSoon(turn(2));
+    const deleting = library.delete("c");
+    await Promise.all([writing, deleting, library.flush()]);
+    expect(await library.get("c")).toBeNull();
+    expect((await library.get("other"))?.save.turn).toBe(1);
+    library.dispose();
+  });
+
+  test("a tab reopened before the clock catches up keeps its first new turn", async () => {
+    const backend = createMemorySaveBackend<FakeSave>();
+    const stored = memoryStorage();
+    const original = recoveryLibrary(backend, stored);
+    await original.put(turn(1));
+    await original.put(turn(2));
+    original.dispose();
+    const next = recoveryLibrary(backend, stored);
+    next.putSoon(turn(3), { stash: true });
+    const reopened = recoveryLibrary(backend, stored);
+    try {
+      expect((await reopened.get("c"))?.save.turn).toBe(3);
+    } finally {
+      next.dispose();
+      reopened.dispose();
+    }
   });
 
   test("reconciles a pending reload snapshot stashed synchronously when dispose interrupts a debounced write", async () => {

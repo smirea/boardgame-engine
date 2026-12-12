@@ -47,7 +47,7 @@ export type SaveLibrary<Save, Meta = Record<string, unknown>> = {
   list(): Promise<SavedGameSummary<Meta>[]>;
   get(id: string): Promise<SavedGameEntry<Save, Meta> | null>;
   put(input: { id: string; save: Save; name?: string }): Promise<SavedGameSummary<Meta>>;
-  putSoon(input: { id: string; save: Save; name?: string }): void;
+  putSoon(input: { id: string; save: Save; name?: string }, options?: { stash?: boolean }): void;
   flush(): Promise<void>;
   rename(id: string, name: string): Promise<SavedGameSummary<Meta> | null>;
   delete(id: string): Promise<void>;
@@ -185,10 +185,35 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
         ? sessionStorage
         : null;
 
-  let pending: { id: string; save: Save; name?: string; updatedAt: number } | null = null;
-  let inFlight: { id: string; save: Save; name?: string; updatedAt: number } | null = null;
+  type Write = { id: string; save: Save; name?: string; updatedAt: number };
+  let pending: Write | null = null;
+  let inFlight: Write | null = null;
+  let writeTail = Promise.resolve();
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let reconciled = false;
+  let recovery: Promise<void> | undefined;
+  const stampKey = `${fullDbName}:last-write`;
+  let lastStamp = -Infinity;
+  const observe = (stamp: number) => {
+    if (!Number.isFinite(stamp) || stamp <= lastStamp) return;
+    lastStamp = stamp;
+    try {
+      pendingStorage?.setItem(stampKey, String(stamp));
+    } catch {
+      // Database writes still work when the tab cannot keep a recovery copy.
+    }
+  };
+
+  // A fresh instance can receive a synchronous pagehide save before its first database read.
+  const nextStamp = () => {
+    try {
+      const stored = pendingStorage?.getItem(stampKey);
+      if (stored && Number.isSafeInteger(Number(stored))) lastStamp = Math.max(lastStamp, Number(stored));
+    } catch {
+      // Keep ordering writes in memory when session storage is unavailable.
+    }
+    observe(Math.max(lastStamp + 1, now()));
+    return lastStamp;
+  };
 
   const stashPendingSync = () => {
     const latest = pending ?? inFlight;
@@ -216,20 +241,20 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
         pendingStorage.removeItem(pendingKey);
       }
     } catch {
-      pendingStorage.removeItem(pendingKey);
+      // An unavailable storage area must not turn a committed database write into a failure.
     }
   };
 
-  const writeEntry = async (input: {
-    id: string;
-    save: Save;
-    name?: string;
-    updatedAt?: number;
-  }): Promise<SavedGameSummary<Meta>> => {
-    const validated = config.parseSave(input.save);
-    const description = config.describe(validated);
+  const commit = async (input: Write, restoring: boolean): Promise<SavedGameSummary<Meta>> => {
+    const stamp = input.updatedAt;
     const existing = await backend.getSummary(input.id);
-    const stamp = input.updatedAt ?? now();
+    if (existing) observe(existing.updatedAt);
+    if (restoring && existing && existing.updatedAt >= stamp) {
+      clearPendingSync(input.id, stamp);
+      return existing;
+    }
+    const validated = restoring ? input.save : config.parseSave(input.save);
+    const description = config.describe(validated);
     const explicitName = input.name?.trim();
     const resolvedName =
       explicitName || existing?.name || description.defaultName?.trim() || "Saved game";
@@ -242,54 +267,64 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
       updatedAt: Math.max(existing?.updatedAt ?? 0, stamp),
       ...(description.meta !== undefined ? { meta: description.meta } : {}),
     };
-    const tracked = { id: input.id, save: validated, name: resolvedName, updatedAt: summary.updatedAt };
-    inFlight = tracked;
-    try {
-      await backend.putEntry(summary, validated);
-      clearPendingSync(summary.id, summary.updatedAt);
-      return summary;
-    } finally {
-      if (inFlight === tracked) inFlight = null;
-    }
+    await backend.putEntry(summary, validated);
+    clearPendingSync(summary.id, stamp);
+    return summary;
   };
 
-  const reconcilePending = async (): Promise<void> => {
-    if (reconciled) return;
-    reconciled = true;
+  // Reserve the order before any database read. A pagehide flush may arrive in the same tick.
+  const enqueue = <T>(action: () => Promise<T>, ready?: Promise<void>) => {
+    const result = Promise.all([writeTail, ready]).then(action);
+    writeTail = result.then(() => {}, () => {});
+    return result;
+  };
+
+  const writeEntry = (input: Write, options: { ready?: Promise<void>; restoring?: boolean } = {}) => {
+    inFlight = input;
+    return enqueue(() => commit(input, !!options.restoring), options.ready).finally(() => {
+      if (inFlight === input) inFlight = null;
+    });
+  };
+
+  const restoreSnapshot = async (): Promise<void> => {
     if (!pendingStorage) return;
-    let raw: string | null = null;
+    let raw: string | null;
     try {
       raw = pendingStorage.getItem(pendingKey);
     } catch {
       return;
     }
     if (!raw) return;
+    let snapshot: PendingSnapshot;
+    let save: Save;
     try {
-      const snapshot = JSON.parse(raw) as Partial<PendingSnapshot>;
+      snapshot = JSON.parse(raw) as PendingSnapshot;
       if (typeof snapshot.id !== "string" || !snapshot.id || snapshot.save === undefined) {
-        pendingStorage.removeItem(pendingKey);
-        return;
+        throw new Error("Invalid pending save snapshot");
       }
-      const existing = await backend.getSummary(snapshot.id);
-      const stamp = typeof snapshot.updatedAt === "number" ? snapshot.updatedAt : now();
-      if (!existing || existing.updatedAt < stamp) {
-        await writeEntry({
-          id: snapshot.id,
-          save: config.parseSave(snapshot.save),
-          ...(typeof snapshot.name === "string" ? { name: snapshot.name } : {}),
-          updatedAt: stamp,
-        });
-      }
+      save = config.parseSave(snapshot.save);
     } catch (error) {
       console.warn("Dropped unreadable pending save snapshot:", error);
-    } finally {
       try {
         pendingStorage.removeItem(pendingKey);
       } catch {
-        // ignore
+        // The browser may have disabled session storage.
       }
+      return;
     }
+    const stamp = Number.isFinite(snapshot.updatedAt) ? snapshot.updatedAt : nextStamp();
+    observe(stamp);
+    await writeEntry({
+      id: snapshot.id,
+      save,
+      ...(typeof snapshot.name === "string" ? { name: snapshot.name } : {}),
+      updatedAt: stamp,
+    }, { restoring: true });
   };
+
+  // Every reader must wait for recovery. Never let a transient database failure expose an older turn.
+  const reconcilePending = () =>
+    (recovery ??= restoreSnapshot().finally(() => { recovery = undefined; }));
 
   const flush = async (): Promise<void> => {
     if (timer !== null) {
@@ -298,7 +333,7 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
     }
     const next = pending;
     pending = null;
-    if (!next) return;
+    if (!next) return writeTail;
     await writeEntry(next).catch((error) => {
       console.warn("Could not save game to browser library:", error);
     });
@@ -314,16 +349,18 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
 
   return {
     async list() {
-      await reconcilePending();
       await flush();
+      await reconcilePending();
       const items = await backend.listSummaries();
+      for (const item of items) observe(item.updatedAt);
       return items.toSorted((a, b) => b.updatedAt - a.updatedAt);
     },
 
     async get(id) {
-      await reconcilePending();
       await flush();
+      await reconcilePending();
       const [summary, rawSave] = await Promise.all([backend.getSummary(id), backend.getSave(id)]);
+      if (summary) observe(summary.updatedAt);
       if (!summary || rawSave === undefined) return null;
       try {
         return { summary, save: config.parseSave(rawSave) };
@@ -334,48 +371,52 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
     },
 
     async put(input) {
-      await reconcilePending();
+      const ready = reconcilePending();
       if (pending?.id === input.id) {
         if (timer !== null) clearTimeout(timer);
         timer = null;
         pending = null;
       }
-      return writeEntry(input);
+      return writeEntry({ ...input, updatedAt: nextStamp() }, { ready });
     },
 
-    putSoon(input) {
+    putSoon(input, options) {
       if (pending && pending.id !== input.id) void flush();
-      pending = { ...input, updatedAt: now() };
+      pending = { ...input, updatedAt: nextStamp() };
+      if (options?.stash) stashPendingSync();
       timer ??= setTimeout(() => void flush(), debounceMs);
     },
 
     flush,
 
     async rename(id, name) {
-      await reconcilePending();
-      await flush();
-      const cleaned = name.trim();
-      if (!cleaned) return null;
-      const existing = await backend.getSummary(id);
-      if (!existing) return null;
-      const updated: SavedGameSummary<Meta> = {
-        ...existing,
-        name: cleaned,
-        updatedAt: now(),
-      };
-      await backend.putSummary(updated);
-      return updated;
+      void flush();
+      const ready = reconcilePending();
+      const stamp = nextStamp();
+      return enqueue(async () => {
+        const cleaned = name.trim();
+        if (!cleaned) return null;
+        const existing = await backend.getSummary(id);
+        if (!existing) return null;
+        observe(existing.updatedAt);
+        const updated = { ...existing, name: cleaned, updatedAt: Math.max(stamp, existing.updatedAt) };
+        await backend.putSummary(updated);
+        return updated;
+      }, ready);
     },
 
     async delete(id) {
-      await reconcilePending();
       if (pending?.id === id) {
         if (timer !== null) clearTimeout(timer);
         timer = null;
         pending = null;
       }
-      clearPendingSync(id, Number.MAX_SAFE_INTEGER);
-      await backend.deleteEntry(id);
+      const ready = reconcilePending();
+      const stamp = nextStamp();
+      return enqueue(async () => {
+        await backend.deleteEntry(id);
+        clearPendingSync(id, stamp);
+      }, ready);
     },
 
     async importJson(raw, name) {
@@ -385,6 +426,7 @@ export function createSaveLibrary<Save, Meta = Record<string, unknown>>(
       const id = createId();
       const summary = await writeEntry({
         id,
+        updatedAt: nextStamp(),
         save,
         ...(name !== undefined ? { name } : {}),
       });
