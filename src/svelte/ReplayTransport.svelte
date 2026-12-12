@@ -66,15 +66,19 @@
   const turns = $derived(markers.filter((marker) => marker.kind === turnKind));
   const events = $derived(markers.filter((marker) => marker.kind !== turnKind));
 
-  let hint = $state.raw<{ frame: number; entries: ReplayMarker[] } | null>(null);
-  const hover = (marker: ReplayMarker) => {
-    hint = {
-      frame: marker.frame,
-      entries: (marker.kind === turnKind ? turns : events).filter(
-        (other) => other.frame === marker.frame,
-      ),
-    };
-  };
+  let highlighted = $state.raw<ReplayMarker | null>(null);
+  const hint = $derived.by(() => {
+    const marker = highlighted;
+    if (!marker) return null;
+    const group = marker.kind === turnKind ? turns : events;
+    const entries = group.filter((other) => other.frame === marker.frame);
+    if (!entries.some((entry) => entry.kind === marker.kind && entry.label === marker.label)) return null;
+    return { frame: marker.frame, entries };
+  });
+
+  $effect(() => {
+    if (!hint) highlighted = null;
+  });
 </script>
 
 <footer class="bge-transport {className}" data-testid="transport" {...rest}>
@@ -121,10 +125,10 @@
           style:background={markerColors[marker.kind]}
           aria-label={marker.label}
           onclick={() => onseek(marker.frame)}
-          onpointerenter={() => hover(marker)}
-          onpointerleave={() => (hint = null)}
-          onfocus={() => hover(marker)}
-          onblur={() => (hint = null)}
+          onpointerenter={() => (highlighted = marker)}
+          onpointerleave={() => (highlighted = null)}
+          onfocus={() => (highlighted = marker)}
+          onblur={() => (highlighted = null)}
           data-testid="marker-{marker.kind}"
         ></button>
       {/each}
@@ -138,10 +142,10 @@
           style:left={at(marker.frame)}
           aria-label={marker.label}
           onclick={() => onseek(marker.frame)}
-          onpointerenter={() => hover(marker)}
-          onpointerleave={() => (hint = null)}
-          onfocus={() => hover(marker)}
-          onblur={() => (hint = null)}
+          onpointerenter={() => (highlighted = marker)}
+          onpointerleave={() => (highlighted = null)}
+          onfocus={() => (highlighted = marker)}
+          onblur={() => (highlighted = null)}
           data-testid="marker-turn"
         ></button>
       {/each}
@@ -162,7 +166,7 @@
         style:--shift={`${-Math.min(100, Math.max(0, ((hint.frame / Math.max(1, total)) * 100 - 10) * 1.25))}%`}
         role="tooltip"
         data-testid="marker-hint"
-        transition:fade={{ duration: 90 }}
+        in:fade={{ duration: 90 }}
       >
         {#each hint.entries as entry (`${entry.kind}:${entry.label}`)}
           <p>
