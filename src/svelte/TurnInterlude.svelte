@@ -163,7 +163,7 @@
     border-radius: 2px;
     background: var(--seat);
     color: var(--on);
-    font-size: 0.85rem;
+    font-size: var(--font-size-label, 0.85rem);
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -176,7 +176,7 @@
     height: 100%;
     color: var(--ink-primary, #f6ebd4);
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: 3.4rem;
+    font-size: var(--font-size-poster, 3.4rem);
     font-weight: 400;
   }
 </style>

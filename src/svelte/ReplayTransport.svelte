@@ -288,7 +288,7 @@
   .buttons .speed {
     width: 2.9rem;
     margin-left: 0.4rem;
-    font-size: 0.85rem;
+    font-size: var(--font-size-control, 0.85rem);
     font-weight: 600;
   }
 
@@ -458,7 +458,7 @@
     border-radius: 3px;
     background: var(--surface-panel-solid, var(--panel-solid, #181d22));
     box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.5);
-    font-size: 0.78rem;
+    font-size: var(--font-size-label, 0.78rem);
     line-height: 1.3;
     translate: var(--shift) 0;
     pointer-events: none;
@@ -489,7 +489,7 @@
 
   .hint small {
     color: var(--ink-muted, var(--muted, #939da6));
-    font-size: 0.7rem;
+    font-size: var(--font-size-label, 0.7rem);
     font-style: italic;
   }
 
@@ -531,7 +531,7 @@
     display: flex;
     flex-direction: column;
     min-width: 7.5rem;
-    font-size: 0.74rem;
+    font-size: var(--font-size-telemetry, 0.74rem);
     line-height: 1.25;
     font-variant-numeric: tabular-nums;
   }
@@ -543,7 +543,7 @@
   .chip {
     padding: 0.25rem 0.6rem;
     color: var(--ink-muted, var(--muted, #939da6));
-    font-size: 0.78rem;
+    font-size: var(--font-size-label, 0.78rem);
   }
 
   .chip.on {
@@ -570,7 +570,7 @@
     border-radius: 3px;
     background: var(--surface-panel-solid, var(--panel-solid, #181d22));
     box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.5);
-    font-size: 0.8rem;
+    font-size: var(--font-size-control, 0.8rem);
   }
 
   .keys dt {

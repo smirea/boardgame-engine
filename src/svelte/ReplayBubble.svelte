@@ -49,7 +49,7 @@
     box-shadow: var(--shadow-slip, var(--slip-shadow, 0 8px 20px rgb(0 0 0 / 0.4)));
     color: var(--ink-paper, var(--slip-ink, #1c1915));
     font-family: var(--font-ui, ui-sans-serif, system-ui, sans-serif);
-    font-size: 0.86rem;
+    font-size: var(--font-size-body, 0.86rem);
     line-height: 1.32;
     text-align: left;
     cursor: pointer;
@@ -74,7 +74,7 @@
     border-radius: 1.1rem;
     background: var(--bge-thought-bg, #f3ead6);
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: 0.92rem;
+    font-size: var(--font-size-body, 0.92rem);
     font-style: italic;
     line-height: 1.3;
   }
@@ -92,14 +92,14 @@
     display: block;
     margin-bottom: 0.1rem;
     color: var(--signal-warning, var(--ink-warn, #8b5a12));
-    font-size: 0.74rem;
+    font-size: var(--font-size-label, 0.74rem);
     font-weight: 700;
   }
 
   .folded {
     padding: 0.25rem 0.6rem;
     opacity: 0.72;
-    font-size: 0.78rem;
+    font-size: var(--font-size-label, 0.78rem);
   }
 
   .folded .text {

@@ -9,6 +9,16 @@ export {
 
 export { HoverTip } from "./hover-tip.svelte.js";
 
+export { modalFocus, rememberTrigger, rememberVote, restoreTrigger } from "./focus.svelte.js";
+export type {
+  ModalFocusHandle,
+  ModalFocusOptions,
+  RestoreFocusOptions,
+} from "./focus.svelte.js";
+
+export { ImageRecovery } from "./image-recovery.svelte.js";
+export type { WatchImageOptions } from "./image-recovery.svelte.js";
+
 export { MapTools } from "./map-tools.svelte.js";
 export type { MapToolsOptions, MapToolsSink } from "./map-tools.svelte.js";
 
@@ -57,6 +67,7 @@ export { DEFAULT_REPLAY_KEYS, REPLAY_SPEEDS } from "../core/replay.ts";
 export type { ReplayCaptionStep } from "../core/replay.ts";
 export type { DrawingLayer, MapPingView, RemoteCursorView, UiPingView } from "../core/sketch.ts";
 
+export { default as AnchoredPopover } from "./AnchoredPopover.svelte";
 export { default as Announcements } from "./Announcements.svelte";
 export { default as Beacon } from "./Beacon.svelte";
 export { default as CardSpread } from "./CardSpread.svelte";

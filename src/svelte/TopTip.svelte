@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { fade } from "svelte/transition";
+  import { anchoredTopLayer } from "../browser/top-layer.ts";
   import { keepViewState } from "./context.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
@@ -21,6 +22,7 @@
     width?: string;
     align?: "left" | "right";
     frame?: boolean;
+    topLayer?: boolean;
     element?: HTMLElement | null;
     counter: Snippet;
     children: Snippet;
@@ -42,6 +44,7 @@
     width = "19.5rem",
     align = "right",
     frame = false,
+    topLayer = false,
     element = $bindable<HTMLElement | null | undefined>(undefined),
     class: className = "",
     counter,
@@ -142,11 +145,13 @@
       class="tip"
       class:align-left={align === "left"}
       class:frame
+      class:top-layer={topLayer}
       style:width={frame ? null : width}
       role="tooltip"
       data-hover-menu
       data-testid={testid ? `${testid}-tip` : undefined}
       transition:fade={{ duration: 140 }}
+      {@attach topLayer ? anchoredTopLayer(() => element, { align }) : undefined}
     >
       {#if title}<strong class="title">{title}</strong>{/if}
       {@render children()}
@@ -190,7 +195,7 @@
   }
 
   .counter :global(strong) {
-    font-size: 1.02rem;
+    font-size: var(--font-size-body, 1.02rem);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -210,10 +215,18 @@
     background: var(--surface-paper, var(--slip, #e2dcc8));
     box-shadow: var(--shadow-slip, var(--slip-shadow, 0 8px 20px rgb(0 0 0 / 0.4)));
     color: var(--ink-paper, var(--slip-ink, #1c1915));
-    font-size: 0.78rem;
+    font-size: var(--font-size-label, 0.78rem);
     line-height: 1.32;
     white-space: normal;
     pointer-events: none;
+  }
+
+  .tip.top-layer {
+    position: fixed;
+    top: auto;
+    right: auto;
+    margin: 0;
+    border: 0;
   }
 
   .tip.align-left {
@@ -238,7 +251,7 @@
 
   .title {
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: 1.1rem;
+    font-size: var(--font-size-card-title, 1.1rem);
     font-weight: 400;
   }
 </style>

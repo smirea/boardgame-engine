@@ -71,7 +71,7 @@
     align-items: baseline;
     gap: 0.45rem;
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--font-size-body, 0.95rem);
     line-height: 1.25;
   }
 
@@ -84,7 +84,7 @@
   strong {
     flex: none;
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: 1.15rem;
+    font-size: var(--font-size-card-title, 1.15rem);
     font-weight: 400;
   }
 
@@ -93,7 +93,7 @@
     margin-left: auto;
     padding-left: 0.6rem;
     color: var(--ink-paper-muted, var(--slip-muted, #575042));
-    font-size: 0.75rem;
+    font-size: var(--font-size-label, 0.75rem);
   }
 
   .results {
@@ -102,7 +102,7 @@
     gap: 0.1rem 0.8rem;
     margin: 0.15rem 0 0;
     color: var(--ink-paper-muted, var(--slip-muted, #575042));
-    font-size: 0.78rem;
+    font-size: var(--font-size-label, 0.78rem);
   }
 
   .results .bad {

@@ -53,7 +53,7 @@
     border-radius: 2px;
     background: var(--surface-panel-solid, var(--panel-solid, #181d22));
     color: var(--ink-primary, var(--ink, #e2dcc8));
-    font-size: 0.82rem;
+    font-size: var(--font-size-label, 0.82rem);
   }
 
   .bge-toasts .good {
@@ -92,7 +92,7 @@
 
   .bge-banner strong {
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: 3rem;
+    font-size: var(--font-size-poster, 3rem);
     font-weight: 400;
     line-height: 1;
     letter-spacing: 0.04em;
@@ -100,7 +100,7 @@
 
   .bge-banner span {
     color: var(--ink-primary, var(--ink, #e2dcc8));
-    font-size: 0.9rem;
+    font-size: var(--font-size-body, 0.9rem);
   }
 
   @keyframes bge-stamp {

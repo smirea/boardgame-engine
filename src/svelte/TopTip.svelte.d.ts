@@ -17,6 +17,7 @@ export type TopTipProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "childr
   width?: string;
   align?: "left" | "right";
   frame?: boolean;
+  topLayer?: boolean;
   element?: HTMLElement | null;
   counter: Snippet;
   children: Snippet;

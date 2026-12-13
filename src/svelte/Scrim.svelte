@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import { fade, fly } from "svelte/transition";
   import { closeOnEscape } from "./context.ts";
+  import { rememberTrigger } from "./focus.svelte.js";
 
   type Kind = "cover" | "table" | "reveal" | "elevated" | "beside" | "open" | "high" | "top";
 
@@ -15,6 +16,8 @@
     clickaway?: boolean;
     rise?: boolean;
     drops?: boolean;
+    restoreFocus?: boolean;
+    focusSelector?: string;
     element?: HTMLElement | null;
     children: Snippet;
   };
@@ -29,12 +32,25 @@
     clickaway = false,
     rise = false,
     drops = false,
+    restoreFocus = false,
+    focusSelector = "[data-table-focus]:enabled",
     element = $bindable(null),
     children,
   }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   if (onclose) closeOnEscape(() => onclose?.());
+  // svelte-ignore state_referenced_locally
+  if (restoreFocus) rememberTrigger(() => true);
+
+  $effect(() => {
+    if (!restoreFocus || !element || aside) return;
+    element.inert = false;
+    (element.querySelector<HTMLElement>(focusSelector) ?? element).focus({ preventScroll: true });
+    return () => {
+      if (element) element.inert = true;
+    };
+  });
 
   const ms = $derived(kind === "high" || kind === "top" ? 180 : 200);
   const leave = (node: Element) =>

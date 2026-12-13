@@ -13,6 +13,7 @@ export type VoteButtonProps = Omit<HTMLButtonAttributes, "disabled" | "onclick" 
   surface?: "solid" | "outline";
   tone?: "good" | "danger";
   warn?: boolean;
+  showCheck?: boolean;
   ping?: string;
   pingFallback?: string | readonly string[];
   feedbackName?: string;

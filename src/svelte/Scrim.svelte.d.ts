@@ -20,6 +20,8 @@ export type ScrimProps = {
   clickaway?: boolean;
   rise?: boolean;
   drops?: boolean;
+  restoreFocus?: boolean;
+  focusSelector?: string;
   element?: HTMLElement | null;
   children: Snippet;
 };

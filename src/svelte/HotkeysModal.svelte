@@ -76,7 +76,7 @@
   h2 {
     margin: 0;
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: var(--bge-hotkeys-title-size, 1.4rem);
+    font-size: var(--bge-hotkeys-title-size, var(--font-size-overlay-title, 1.4rem));
     font-weight: 400;
     line-height: 1.1;
   }
@@ -90,7 +90,7 @@
   .group h3 {
     margin: 0 0 0.4rem;
     color: var(--ink-muted, var(--muted, #939da6));
-    font-size: var(--bge-hotkeys-heading-size, 0.72rem);
+    font-size: var(--bge-hotkeys-heading-size, var(--font-size-label, 0.72rem));
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -114,7 +114,7 @@
 
   .sep {
     color: var(--ink-muted, var(--muted, #939da6));
-    font-size: var(--bge-hotkeys-key-size, 0.72rem);
+    font-size: var(--bge-hotkeys-key-size, var(--font-size-control, 0.72rem));
   }
 
   kbd {
@@ -124,7 +124,7 @@
     background: var(--wash-subtle, var(--wash, rgb(226 220 200 / 0.06)));
     color: var(--surface-paper, var(--paper, #e2dcc8));
     font-family: var(--font-ui, ui-sans-serif, system-ui, sans-serif);
-    font-size: var(--bge-hotkeys-key-size, 0.76rem);
+    font-size: var(--bge-hotkeys-key-size, var(--font-size-control, 0.76rem));
     font-weight: 600;
     line-height: 1.25;
   }
@@ -132,7 +132,7 @@
   dd {
     margin: 0;
     color: var(--ink-primary, var(--ink, #e2dcc8));
-    font-size: var(--bge-hotkeys-label-size, 0.88rem);
+    font-size: var(--bge-hotkeys-label-size, var(--font-size-body, 0.88rem));
     line-height: 1.3;
   }
 </style>

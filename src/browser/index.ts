@@ -97,6 +97,17 @@ export { scheduleIdle } from "./idle.ts";
 
 export { bindWindowActivity, prefersReducedMotion } from "./motion.ts";
 
+export {
+  anchoredTopLayer,
+  centeredTopLayer,
+  claimTopLayer,
+  hasActiveTopLayer,
+  releaseTopLayer,
+} from "./top-layer.ts";
+export type { TopLayerAlign, TopLayerOptions, TopLayerPlacement } from "./top-layer.ts";
+
+export { cleanStoredDrawings, parseStoredDrawings } from "./sketch-storage.ts";
+
 export { computeFlipTransform, destination, flyTo } from "./flight.ts";
 export type { FlyToOptions } from "./flight.ts";
 

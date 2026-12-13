@@ -59,7 +59,7 @@
     z-index: var(--z-host, 90);
     display: grid;
     place-items: center;
-    background: var(--surface-table, var(--table, #111518));
+    background: var(--surface-desk, var(--surface-table, var(--table, #111518)));
     color: var(--ink-primary, var(--ink, #e2dcc8));
     font-family: var(--font-ui, ui-sans-serif, system-ui, sans-serif);
   }
@@ -74,7 +74,7 @@
   h1 {
     margin: 0;
     font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
-    font-size: 2.6rem;
+    font-size: var(--font-size-display, 2.6rem);
     font-weight: 400;
   }
 
@@ -89,7 +89,7 @@
     border-left: 2px solid var(--signal-danger, var(--danger, #c93b27));
     background: var(--wash-subtle, var(--wash, rgb(226 220 200 / 0.06)));
     color: var(--signal-danger, var(--danger, #c93b27));
-    font-size: 0.75rem;
+    font-size: var(--font-size-label, 0.75rem);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     max-height: 50vh;
