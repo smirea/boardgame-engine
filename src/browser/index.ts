@@ -72,7 +72,17 @@ export type { DrawingLayer, MapPingView, RemoteCursorView } from "../core/sketch
 export { CursorTracker } from "./cursors.ts";
 export type { CursorTrackerOptions, TrackedCursor } from "./cursors.ts";
 
-export { Covers, isInAttribute, isModalOpen, isOnButton, isTyping, ViewState } from "./keys.ts";
+export {
+  Covers,
+  focusedControl,
+  isInAttribute,
+  isModalOpen,
+  isOnButton,
+  isTyping,
+  isUnavailable,
+  pressShortcut,
+  ViewState,
+} from "./keys.ts";
 
 export { bindTabletopKeys, createTabletopKeyHandler } from "./tabletop-keys.ts";
 export type {

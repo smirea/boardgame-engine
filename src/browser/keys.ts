@@ -38,6 +38,35 @@ export function isOnButton(event: KeyboardEvent): boolean {
   return event.composedPath()[0] instanceof HTMLButtonElement;
 }
 
+const KEY_OWNERS =
+  'button, a[href], input, select, textarea, summary, [contenteditable]:not([contenteditable="false"]), ' +
+  '[role="application"], [role="button"], [role="checkbox"], [role="link"], [role="menuitem"], [role="option"], ' +
+  '[role="radio"], [role="slider"], [role="switch"], [role="tab"]';
+
+// The interactive element a key press lands on, so a global shortcut can leave Space and Enter to it.
+export function focusedControl(event: KeyboardEvent): Element | null {
+  for (const node of event.composedPath()) {
+    if (node instanceof Element && node.matches(KEY_OWNERS)) return node;
+  }
+  return null;
+}
+
+export function isUnavailable(control: Element): boolean {
+  return control.matches(':disabled, [aria-disabled="true"]');
+}
+
+// Activates the first live control under `scope` that declares `key` in `aria-keyshortcuts`,
+// so a shortcut takes the same path as a click and obeys the same disabled, inert and hidden states.
+export function pressShortcut(scope: ParentNode, key: string): boolean {
+  for (const control of scope.querySelectorAll<HTMLElement>("[aria-keyshortcuts]")) {
+    if (!control.getAttribute("aria-keyshortcuts")!.split(/\s+/).includes(key)) continue;
+    if (isUnavailable(control) || control.closest("[inert], [hidden]")) continue;
+    control.click();
+    return true;
+  }
+  return false;
+}
+
 export function isModalOpen(selector = DEFAULT_MODAL_SELECTOR): boolean {
   return topModal(selector) !== null;
 }

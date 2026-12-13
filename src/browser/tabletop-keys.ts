@@ -1,4 +1,4 @@
-import { isModalOpen, isOnButton, isTyping } from "./keys.ts";
+import { focusedControl, isModalOpen, isTyping, isUnavailable } from "./keys.ts";
 import type { Covers } from "./keys.ts";
 import type { PingHit } from "./ui-ping.ts";
 
@@ -36,6 +36,8 @@ export type TabletopKeyHandlers = {
 };
 
 // Standard tabletop keyboard router: Tab (ping map or UI), F (draw), E (erase), R (fit), Z (undo), Space (advance), ? (help), Esc.
+// A key another handler already consumed is left alone. Space stays with a focused control that can use it,
+// and advances from an unavailable one only when `onAdvance` takes the step.
 export function createTabletopKeyHandler(config: TabletopKeyConfig): TabletopKeyHandlers {
   const isSpectator = () => config.spectator?.() ?? false;
   const ignoreAttrs = config.ignoreAttributes ?? ["data-feedback-engine"];
@@ -54,6 +56,7 @@ export function createTabletopKeyHandler(config: TabletopKeyConfig): TabletopKey
   }
 
   function onkeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.isComposing) return;
     for (const attr of ignoreAttrs) {
       if (event.composedPath().some((node) => node instanceof Element && node.hasAttribute(attr))) {
         return;
@@ -111,10 +114,12 @@ export function createTabletopKeyHandler(config: TabletopKeyConfig): TabletopKey
     }
 
     if (key === " " && !spectator && config.onAdvance) {
-      if (!isOnButton(event) || onFocusOnly) {
+      const control = onFocusOnly ? null : focusedControl(event);
+      if (!control || isUnavailable(control)) {
         if (onFocusOnly) focused.blur();
-        event.preventDefault();
-        if (config.onAdvance() !== false) return;
+        const advanced = config.onAdvance() !== false;
+        if (advanced || !control) event.preventDefault();
+        if (advanced) return;
       }
     }
 
