@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.5.1
+
+### Patch Changes
+
+- 97d03d7: Allow players to clear their own map and UI pings with their drawings, including when only pings remain.
+
 ## 0.5.0
 
 ### Minor Changes
