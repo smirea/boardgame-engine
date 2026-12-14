@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
+  chooseAnchorSide,
   crossesLineSegment,
   layoutMapLabels,
   layoutMapNotes,
   polylineCrossingsCount,
   polylinesCross,
+  radialArcLayout,
   samplePolyline,
   segmentsCross,
 } from "./geometry.ts";
@@ -95,5 +97,34 @@ describe("board geometry and layout", () => {
     );
     const spot = placed.get("note-1")!;
     expect(spot.y).toBeLessThan(0);
+  });
+
+  test("radialArcLayout fans entries symmetrically along a circular arc and mirrors cleanly on left", () => {
+    const right = radialArcLayout(3, { reach: 44, gap: 40, left: false });
+    expect(right).toHaveLength(3);
+    expect(right[1]!.y).toBe(0);
+    expect(right[1]!.x).toBeCloseTo(44, 6);
+    expect(right[0]!.y).toBe(-40);
+    expect(right[2]!.y).toBe(40);
+    expect(right[0]!.x).toBeLessThan(right[1]!.x);
+    expect(right[0]!.x).toBeCloseTo(right[2]!.x, 6);
+
+    const left = radialArcLayout(3, { reach: 44, gap: 40, left: true });
+    expect(left[1]!.x).toBeCloseTo(-44, 6);
+    expect(left[0]!.x).toBeCloseTo(-right[0]!.x, 6);
+  });
+
+  test("chooseAnchorSide clears container edges, printed labels, and companion rings", () => {
+    const box = { width: 1440, height: 932 };
+    expect(chooseAnchorSide({ x: 1300, y: 800 }, box)).toEqual({ left: true, up: true });
+    expect(chooseAnchorSide({ x: 100, y: 100 }, box)).toEqual({ left: false, up: false });
+    expect(chooseAnchorSide({ x: 700, y: 450 }, box, { avoid: { x: 12, y: 18 } })).toEqual({
+      left: true,
+      up: true,
+    });
+    expect(chooseAnchorSide({ x: 700, y: 450 }, box, { oppositeOfLeft: true })).toEqual({
+      left: false,
+      up: false,
+    });
   });
 });

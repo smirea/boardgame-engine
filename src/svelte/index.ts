@@ -93,4 +93,6 @@ export { default as TopTip } from "./TopTip.svelte";
 export { default as TrailerWorkbench } from "./TrailerWorkbench.svelte";
 export { default as TurnInterlude } from "./TurnInterlude.svelte";
 export { default as UiPings } from "./UiPings.svelte";
+export { default as UndoTribunal } from "./UndoTribunal.svelte";
+export type { UndoTribunalProps } from "./UndoTribunal.svelte.d.ts";
 export { default as VoteButton } from "./VoteButton.svelte";

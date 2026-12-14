@@ -186,6 +186,26 @@ export type {
 } from "./core/sketch.ts";
 
 export {
+  canCancelUndoVote,
+  castUndoVote,
+  markTopUndoRevealed,
+  pruneUndoVote,
+  pushUndoEntry,
+  requestUndo,
+  startUndoVote,
+  summarizeUndoVote,
+  undoVoteOutcome,
+} from "./core/undo.ts";
+export type {
+  UndoEntry,
+  UndoRequestResult,
+  UndoVote,
+  UndoVoteOutcome,
+  UndoVoteSummary,
+} from "./core/undo.ts";
+
+export {
+  chooseAnchorSide,
   crossesLineSegment,
   DEFAULT_NOTE_ANGLES,
   distanceToSegment,
@@ -195,12 +215,14 @@ export {
   polylineRunsOver,
   polylinesCross,
   polylinesRunAlongside,
+  radialArcLayout,
   samplePolyline,
   segmentIntersection,
   segmentsCross,
   WEST_NOTE_ANGLES,
 } from "./core/geometry.ts";
 export type {
+  AnchorSideOptions,
   Box2D,
   LayoutMapLabelsOptions,
   LayoutMapNotesOptions,
@@ -208,6 +230,7 @@ export type {
   MapLabelPlacement,
   MapLabelSlot,
   MapNoteItem,
+  RadialArcOptions,
   SampledPolyline,
 } from "./core/geometry.ts";
 

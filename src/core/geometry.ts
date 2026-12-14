@@ -419,3 +419,69 @@ export function layoutMapNotes<Id extends string = string>(
 
   return placed;
 }
+
+export type RadialArcOptions = {
+  /** Distance from the disc center to the nearest arc entry (pixels or scene units). */
+  reach: number;
+  /** Vertical spacing between consecutive arc entries (default 44). */
+  gap?: number;
+  /** When true, entries fan out to the left (negative X); otherwise to the right. */
+  left?: boolean;
+};
+
+/**
+ * Places `count` radial action entries along a shallow circular arc beside an anchor disc,
+ * with middle entries bowing gently outward so adjacent chips stay readable without overlapping.
+ */
+export function radialArcLayout(count: number, options: RadialArcOptions): Point2D[] {
+  if (count <= 0) return [];
+  const gap = options.gap ?? 44;
+  const reach = options.reach;
+  const left = options.left ?? false;
+  const bend = Math.max(reach, ((count - 1) / 2) * gap + 24);
+  const out: Point2D[] = [];
+  for (let index = 0; index < count; index++) {
+    const dy = (index - (count - 1) / 2) * gap;
+    const dx = Math.sqrt(Math.max(0, bend * bend - dy * dy)) - (bend - reach);
+    out.push({ x: left ? -dx : dx, y: dy });
+  }
+  return out;
+}
+
+export type AnchorSideOptions = {
+  marginX?: number;
+  marginY?: number;
+  /** Optional relative direction of a label or neighbor to keep clear of (positive x = right, positive y = below). */
+  avoid?: { x?: number; y?: number };
+  /** Forces the horizontal side opposite an already-open companion control (e.g. an open radial ring). */
+  oppositeOfLeft?: boolean;
+};
+
+/**
+ * Chooses which quadrant (`left`, `up`) an anchor-adjacent slip or radial menu should open toward
+ * so it stays inside the container bounds and clear of any printed label or companion control.
+ */
+export function chooseAnchorSide(
+  anchor: Point2D,
+  container: { width: number; height: number },
+  options?: AnchorSideOptions,
+): { left: boolean; up: boolean } {
+  const marginX = options?.marginX ?? 260;
+  const marginY = options?.marginY ?? 200;
+  const up =
+    anchor.y > container.height - marginY
+      ? true
+      : anchor.y < marginY
+        ? false
+        : (options?.avoid?.y ?? 0) > 0;
+  if (options?.oppositeOfLeft !== undefined) {
+    return { left: !options.oppositeOfLeft, up };
+  }
+  const left =
+    anchor.x > container.width - marginX
+      ? true
+      : anchor.x < marginX
+        ? false
+        : (options?.avoid?.x ?? 0) > 0;
+  return { left, up };
+}
