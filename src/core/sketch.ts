@@ -67,7 +67,7 @@ export type RemoteCursorView = {
 
 export type SketchMsg =
   | { t: "stroke"; player: string; id: string; points: Point2D[] }
-  | { t: "strokes"; player: string; strokes: Stroke[] }
+  | { t: "strokes"; player: string; strokes: Stroke[]; clearPings?: true }
   | { t: "draw-clear" }
   | { t: "draw-ask" }
   | { t: "ping"; id: string; player: string; x: number; y: number }
@@ -357,7 +357,8 @@ export function isSketchMsg(raw: unknown): raw is SketchMsg {
       return (
         typeof raw["player"] === "string" &&
         Array.isArray(raw["strokes"]) &&
-        raw["strokes"].every(isStroke)
+        raw["strokes"].every(isStroke) &&
+        (raw["clearPings"] === undefined || raw["clearPings"] === true)
       );
     case "ping":
       return (
@@ -559,10 +560,18 @@ export class SketchStore {
     this.#schedule(this.#eraseIntervalMs);
   }
 
-  clearMine(): void {
+  clearMine(options?: { pings?: boolean }): void {
     this.#pen.clear();
-    if (!this.#drawings[this.#self]) return;
-    this.redraw(this.#self, []);
+    if (!this.#drawings[this.#self] && !options?.pings) return;
+    this.#erased.delete(this.#self);
+    const message: SketchMsg = {
+      t: "strokes",
+      player: this.#self,
+      strokes: [],
+      ...(options?.pings && { clearPings: true }),
+    };
+    this.receive(message);
+    this.#send(message);
     this.flush();
   }
 
@@ -599,10 +608,25 @@ export class SketchStore {
     this.#send(msg);
   }
 
+  #cancelPing(id: string): void {
+    const timer = this.#pingTimers.get(id);
+    if (timer !== undefined) this.#scheduler.clearTimeout(timer);
+    this.#pingTimers.delete(id);
+  }
+
   receive(msg: SketchMsg): void {
     if (msg.t === "stroke") {
       this.#extend(msg.player, msg.id, msg.points);
     } else if (msg.t === "strokes") {
+      if (msg.clearPings) {
+        const keep = (ping: MapPing | UiPing) => {
+          if (ping.player !== msg.player) return true;
+          this.#cancelPing(ping.id);
+          return false;
+        };
+        this.#pings = this.#pings.filter(keep);
+        this.#uiPings = this.#uiPings.filter(keep);
+      }
       this.#set(msg.player, msg.strokes);
     } else if (msg.t === "draw-clear") {
       this.#pen.clear();
@@ -615,9 +639,7 @@ export class SketchStore {
       const kept: UiPing[] = [];
       for (const entry of this.#uiPings) {
         if (entry.player === msg.player && entry.targets[0] === primary) {
-          const old = this.#pingTimers.get(entry.id);
-          if (old !== undefined) this.#scheduler.clearTimeout(old);
-          this.#pingTimers.delete(entry.id);
+          this.#cancelPing(entry.id);
         } else {
           kept.push(entry);
         }

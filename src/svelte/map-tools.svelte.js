@@ -25,12 +25,14 @@ export class MapTools {
 
   hasOwnDrawings = $derived((this.#sink.drawings[this.#sink.selfId]?.length ?? 0) > 0);
 
+  canErase = $derived(this.hasDrawings || !!this.#sink.hasOwnPings);
+
   tool = $derived.by(() =>
     !this.#enabled()
       ? null
       : this.penHeld
         ? "pen"
-        : this.#eraserOn && this.hasDrawings
+        : this.#eraserOn && this.canErase
           ? "eraser"
           : null,
   );
@@ -44,7 +46,7 @@ export class MapTools {
     this.#pingDom = options.pingDom;
 
     $effect(() => {
-      if (!this.hasDrawings) this.#eraserOn = false;
+      if (!this.canErase) this.#eraserOn = false;
     });
 
     $effect(() => {

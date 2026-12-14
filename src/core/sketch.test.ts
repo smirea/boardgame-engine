@@ -125,6 +125,34 @@ describe("sketch drawing, erasing, encoding, and sync", () => {
     store.dispose();
   });
 
+  test("Clearing my marks removes only my drawings and pings on both peers, even with a pending stroke", () => {
+    const { scheduler, advance } = fakeScheduler();
+    const alice: SketchStore = new SketchStore({
+      self: "alice", scheduler, send: msg => bob.receive(parseSketchMsg(msg)),
+    });
+    const bob = new SketchStore({
+      self: "bob", scheduler, send: msg => alice.receive(parseSketchMsg(msg)),
+    });
+    for (const store of [alice, bob]) {
+      store.stroke("line", { x: 1, y: 2 });
+      store.flush();
+      store.ping({ x: 3, y: 4 });
+      store.pingUi(["card:paris"]);
+    }
+
+    alice.stroke("line", { x: 2, y: 3 });
+    alice.clearMine({ pings: true });
+    advance(200);
+
+    for (const store of [alice, bob]) {
+      expect(Object.keys(store.drawings)).toEqual(["bob"]);
+      expect(store.pings.map(p => p.player)).toEqual(["bob"]);
+      expect(store.uiPings.map(p => p.player)).toEqual(["bob"]);
+    }
+    alice.dispose();
+    bob.dispose();
+  });
+
   test("parseSketchMsg rejects malformed frames at the wire boundary", () => {
     expect(() => parseSketchMsg({ t: "ping", id: "1", player: "p1", x: NaN, y: 0 })).toThrow(
       TypeError,

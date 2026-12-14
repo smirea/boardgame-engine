@@ -3,6 +3,7 @@ import type { CursorPresence, CursorTool, Point2D, Stroke } from "../core/sketch
 
 export type MapToolsSink = {
   readonly selfId: string;
+  readonly hasOwnPings?: boolean;
   readonly drawings: Readonly<Record<string, readonly Stroke[]>>;
   pointer: (presence: CursorPresence) => void;
   stroke: (id: string, point: Point2D) => void;
@@ -24,6 +25,7 @@ export type MapToolsOptions = {
 export declare class MapTools {
   penHeld: boolean;
   readonly hasDrawings: boolean;
+  readonly canErase: boolean;
   readonly hasOwnDrawings: boolean;
   readonly tool: CursorTool | null;
   constructor(options: MapToolsOptions);

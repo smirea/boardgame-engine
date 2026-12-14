@@ -17,7 +17,7 @@ export declare class SvelteSketch {
   restore(drawings: Record<string, Stroke[]>): void;
   stroke(id: string, point: Point2D): void;
   redraw(player: string, strokes: Stroke[]): void;
-  clearMine(): void;
+  clearMine(options?: { pings?: boolean }): void;
   clearAll(): void;
   ping(point: Point2D): void;
   pingUi(targets: readonly string[]): void;

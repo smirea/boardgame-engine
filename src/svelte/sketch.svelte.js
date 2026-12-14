@@ -29,8 +29,8 @@ export class SvelteSketch {
     this.store.redraw(player, strokes);
   }
 
-  clearMine() {
-    this.store.clearMine();
+  clearMine(options) {
+    this.store.clearMine(options);
   }
 
   clearAll() {
