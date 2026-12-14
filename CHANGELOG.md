@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.6.0
+
+### Minor Changes
+
+- db34398: Add multiplayer undo-vote primitives (`requestUndo`, `castUndoVote`, `pruneUndoVote`, `summarizeUndoVote`, `UndoEntry`, `UndoVote`), the token-themed `UndoTribunal` Svelte component, and radial/anchor geometry helpers (`radialArcLayout`, `chooseAnchorSide`).
+
 ## 0.5.1
 
 ### Patch Changes
