@@ -1,3 +1,5 @@
+import { createAttachmentKey } from "svelte/attachments";
+import { touchPreview } from "../browser/touch-preview.ts";
 import { keepViewState } from "./context.ts";
 
 // Tooltip the pointer can cross into, with a leave grace window and arrow-key section navigation (since Tab pings).
@@ -34,15 +36,30 @@ export class HoverTip {
     this.section = null;
   };
 
+  trigger = (which) => ({
+    "data-tip-trigger": which,
+    "aria-expanded": this.open === which,
+    onpointerenter: (event) => {
+      if (event.pointerType !== "touch") this.show(which);
+    },
+    onfocus: () => this.show(which),
+  });
+
   region = {
+    [createAttachmentKey()]: touchPreview("[data-tip-trigger]", (node) => {
+      if (node) this.show(node.dataset.tipTrigger);
+      else this.close();
+    }),
     onpointerenter: () => {
       clearTimeout(this.#closing);
     },
-    onpointerleave: () => {
+    onpointerleave: (event) => {
+      if (event.pointerType === "touch") return;
       clearTimeout(this.#closing);
       this.#closing = setTimeout(this.close, this.#closeDelayMs);
     },
     onfocusout: (event) => {
+      if (event.currentTarget.querySelector("[data-touch-preview]")) return;
       const into = event.relatedTarget;
       if (!(into instanceof Node && event.currentTarget.contains(into))) this.close();
     },
@@ -67,8 +84,8 @@ export class HoverTip {
     "aria-label": label,
     "aria-expanded": this.section === key,
     "data-section": key,
-    onpointerenter: () => {
-      this.section = key;
+    onpointerenter: (event) => {
+      if (event.pointerType !== "touch") this.section = key;
     },
     onfocus: () => {
       this.section = key;

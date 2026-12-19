@@ -1,6 +1,7 @@
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import { touchPreview } from "../browser/touch-preview.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -55,8 +56,9 @@
     role="group"
     aria-label={label}
     data-testid={testid}
-    onpointerenter={() => onhoverchange?.(true)}
-    onpointerleave={() => onhoverchange?.(false)}
+    onpointerenter={(event) => event.pointerType !== "touch" && onhoverchange?.(true)}
+    onpointerleave={(event) => event.pointerType !== "touch" && onhoverchange?.(false)}
+    {@attach touchPreview(".slot", (slot) => onhoverchange?.(!!slot))}
     {...rest}
   >
     {#each items as item, index (keyOf(item, index))}
@@ -103,16 +105,14 @@
     pointer-events: auto;
   }
 
-  .slot:hover {
-    z-index: 6;
-  }
-
+  .slot[data-touch-preview],
   .slot:has(:focus-visible),
   .slot:has(:global(.focus-only):focus) {
     z-index: 5;
   }
 
   .lift {
+    --raised: translateY(-0.65rem) rotate(calc(var(--angle) * 0.15)) scale(1.22);
     position: relative;
     border-radius: 0.4rem;
     filter: drop-shadow(0 0.45rem 0.7rem rgb(0 0 0 / 0.5));
@@ -121,9 +121,19 @@
     transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .slot:hover .lift,
+  .slot[data-touch-preview] .lift,
   .slot:has(:focus-visible) .lift,
   .slot:has(:global(.focus-only):focus) .lift {
-    transform: translateY(-0.65rem) rotate(calc(var(--angle) * 0.15)) scale(1.22);
+    transform: var(--raised);
+  }
+
+  @media (hover: hover) {
+    .slot:hover {
+      z-index: 6;
+    }
+
+    .slot:hover .lift {
+      transform: var(--raised);
+    }
   }
 </style>

@@ -93,6 +93,7 @@ export type {
 
 export { holdToInspect, hoverOrHold } from "./hold-to-inspect.ts";
 export { blockAutofill } from "./autofill.ts";
+export { touchPreview } from "./touch-preview.ts";
 export { downloadJson, readJsonFile } from "./download.ts";
 export { scheduleIdle } from "./idle.ts";
 

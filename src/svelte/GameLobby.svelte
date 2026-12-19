@@ -351,7 +351,7 @@
   }
 
   function onCanvasPointerDown(event: PointerEvent) {
-    if (!hasName || event.button !== 0) return;
+    if (!hasName || event.button !== 0 || !event.isPrimary) return;
     const pt = toCanvasPoint(event.clientX, event.clientY);
     if (!pt) return;
     event.preventDefault();
@@ -369,7 +369,7 @@
   }
 
   function onCanvasPointerMove(event: PointerEvent) {
-    if (!hasName) return;
+    if (!hasName || !event.isPrimary) return;
     const pt = toCanvasPoint(event.clientX, event.clientY);
     if (!pt) return;
     if (erasing) {
@@ -385,15 +385,17 @@
     }
   }
 
-  function onCanvasPointerUp() {
+  function onCanvasPointerUp(event: PointerEvent) {
+    if (!event.isPrimary) return;
     if (activeStroke || erasing) lobbyClient?.flush();
     activeStroke = null;
     erasing = false;
     lastEraseAt = null;
+    if (event.pointerType === "touch") onDocumentMouseLeave();
   }
 
   function onWindowPointerMove(event: PointerEvent) {
-    if (!hasName || !lobbyClient) return;
+    if (!hasName || !lobbyClient || !event.isPrimary) return;
     const pt = toCanvasPoint(event.clientX, event.clientY);
     if (!pt) return;
     if (tool === "eraser") eraserPreview = { x: pt.x, y: pt.y, radius: ERASER_RADIUS };
@@ -1769,7 +1771,7 @@
 
   .bge-create-fields {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.65rem;
   }
 
@@ -1966,6 +1968,7 @@
 
   /* Shared inputs & buttons */
   input {
+    min-width: 0;
     padding: 0.42rem 0.58rem;
     border: 1px solid var(--border-subtle, var(--line, rgb(231 220 198 / 0.22)));
     border-radius: 2px;
@@ -2043,16 +2046,21 @@
     background: rgb(207 91 62 / 0.14);
   }
 
-  @media (max-width: 900px) {
-    .bge-lobby-shell {
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      padding: 0.75rem;
-      pointer-events: auto;
+  @media (pointer: coarse) {
+    button,
+    input {
+      min-height: 36px;
+      touch-action: manipulation;
     }
 
-    .bge-lobby-header {
+    input {
+      font-size: max(16px, 0.92rem);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .bge-lobby-header,
+    .bge-lobby-footer {
       flex-wrap: wrap;
       gap: 0.5rem 0.75rem;
     }
@@ -2060,6 +2068,24 @@
     .bge-peers {
       order: 3;
       flex: 1 0 100%;
+    }
+
+    .bge-create-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Keep the table list and saves side by side on large touch screens. The
+     gaps still belong to the shared drawing surface behind the panels. */
+  @media (max-width: 640px),
+    (max-width: 900px) and (pointer: fine),
+    (max-width: 900px) and (max-height: 700px) {
+    .bge-lobby-shell {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 0.75rem;
+      pointer-events: auto;
     }
 
     .bge-lobby-grid {
@@ -2075,15 +2101,6 @@
     .bge-scroll-list {
       flex: none;
       max-height: 18rem;
-    }
-
-    .bge-create-fields {
-      grid-template-columns: 1fr;
-    }
-
-    .bge-lobby-footer {
-      flex-wrap: wrap;
-      gap: 0.5rem;
     }
   }
 

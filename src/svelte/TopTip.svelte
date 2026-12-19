@@ -3,6 +3,7 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { fade } from "svelte/transition";
   import { anchoredTopLayer } from "../browser/top-layer.ts";
+  import { touchPreview } from "../browser/touch-preview.ts";
   import { keepViewState } from "./context.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
@@ -63,18 +64,23 @@
     );
   }
 
+  let inspecting = $state(false);
+  const preview = touchPreview(".counter", (node) => {
+    inspecting = !!node;
+    open = inspecting;
+  });
   const hover = {
-    onpointerenter: () => {
-      open = true;
+    onpointerenter: (event: PointerEvent) => {
+      if (event.pointerType !== "touch") open = true;
     },
-    onpointerleave: () => {
-      open = false;
+    onpointerleave: (event: PointerEvent) => {
+      if (event.pointerType !== "touch") open = false;
     },
     onfocus: () => {
       open = true;
     },
     onblur: () => {
-      open = false;
+      if (!inspecting) open = false;
     },
   };
   const pingAttachment = $derived(
@@ -104,7 +110,7 @@
   );
 </script>
 
-<div class="bge-toptip {className}" {...rest}>
+<div class="bge-toptip {className}" {@attach preview} {...rest}>
   {#if onopen}
     <button
       type="button"
@@ -145,13 +151,14 @@
       class="tip"
       class:align-left={align === "left"}
       class:frame
-      class:top-layer={topLayer}
+      class:top-layer={topLayer || inspecting}
+      class:inspecting
       style:width={frame ? null : width}
       role="tooltip"
       data-hover-menu
       data-testid={testid ? `${testid}-tip` : undefined}
       transition:fade={{ duration: 140 }}
-      {@attach topLayer ? anchoredTopLayer(() => element, { align }) : undefined}
+      {@attach topLayer || inspecting ? anchoredTopLayer(() => element, { align }) : undefined}
     >
       {#if title}<strong class="title">{title}</strong>{/if}
       {@render children()}
@@ -247,6 +254,22 @@
     color: var(--ink-primary, var(--ink, #e2dcc8));
     font-size: inherit;
     line-height: inherit;
+  }
+
+  .tip.inspecting {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+  }
+
+  @media (pointer: coarse) {
+    .counter {
+      min-width: 36px;
+      min-height: 36px;
+      justify-content: center;
+    }
   }
 
   .title {

@@ -4,9 +4,15 @@ export declare class HoverTip<T extends string = string> {
   constructor(name?: string, options?: { closeDelayMs?: number });
   show: (which: T) => void;
   close: () => void;
+  trigger: (which: T) => {
+    "data-tip-trigger": T;
+    "aria-expanded": boolean;
+    onpointerenter: (event: PointerEvent) => void;
+    onfocus: () => void;
+  };
   region: {
     onpointerenter: () => void;
-    onpointerleave: () => void;
+    onpointerleave: (event: PointerEvent) => void;
     onfocusout: (event: FocusEvent) => void;
     onkeydown: (event: KeyboardEvent) => void;
   };
@@ -19,7 +25,7 @@ export declare class HoverTip<T extends string = string> {
     "aria-label": string;
     "aria-expanded": boolean;
     "data-section": string;
-    onpointerenter: () => void;
+    onpointerenter: (event: PointerEvent) => void;
     onfocus: () => void;
     onclick: () => void;
   };
