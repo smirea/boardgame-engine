@@ -40,7 +40,8 @@ export function holdToInspect(inspect: (press: PointerEvent) => void | boolean) 
           if (e.pointerId === press.pointerId) expiry = setTimeout(clear, 750);
         }, capture);
         window.addEventListener("pointercancel", clear, capture);
-        window.addEventListener("blur", clear, capture);
+        // Capturing a button's blur on release would drop the guard just before its click.
+        window.addEventListener("blur", clear, { signal: guard.signal });
         window.addEventListener("pagehide", clear, capture);
         window.addEventListener("click", (event) => {
           if (!event.detail) return;
@@ -57,7 +58,7 @@ export function holdToInspect(inspect: (press: PointerEvent) => void | boolean) 
       window.addEventListener("pointerdown", stop, options);
       window.addEventListener("pointerup", stop, options);
       window.addEventListener("pointercancel", stop, options);
-      window.addEventListener("blur", stop, options);
+      window.addEventListener("blur", stop, { signal: controller.signal });
       window.addEventListener("pagehide", stop, options);
     }
 
