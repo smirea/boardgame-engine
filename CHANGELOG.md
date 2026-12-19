@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.6.3
+
+### Patch Changes
+
+- 1436f7e: Share hover and hold previews across tabletop objects. Keep a held preview open after the finger lifts and dismiss it on the next press or when the user switches input.
+
 ## 0.6.2
 
 ### Patch Changes
