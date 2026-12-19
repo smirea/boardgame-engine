@@ -69,3 +69,62 @@ export function holdToInspect(inspect: (press: PointerEvent) => void | boolean) 
     };
   };
 }
+
+/**
+ * One preview for mouse or pen movement and a stationary finger. Wait for
+ * movement so animation under a resting cursor cannot open an inspection.
+ * A held preview survives lift until the next press, Escape or mouse departure.
+ */
+export function hoverOrHold<T extends HTMLElement>(
+  show: (node: T, held: boolean) => void | boolean,
+  hide: (node: T) => void,
+) {
+  return (node: T) => {
+    let active: AbortController | undefined;
+
+    function close() {
+      if (!active) return;
+      active.abort();
+      active = undefined;
+      hide(node);
+    }
+
+    function open(held: boolean) {
+      if (show(node, held) === false) return false;
+      active?.abort();
+      active = new AbortController();
+      const { signal } = active;
+      window.addEventListener("blur", close, { signal });
+      if (held) {
+        window.addEventListener("pointerdown", close, { signal, capture: true });
+        window.addEventListener("pointermove", event => {
+          if (event.pointerType !== "touch" && !event.composedPath().includes(node)) close();
+        }, { signal, capture: true });
+        window.addEventListener("keydown", event => {
+          if (event.key === "Escape") close();
+        }, { signal });
+      }
+      return true;
+    }
+
+    function move(event: PointerEvent) {
+      if (!active && !event.buttons && event.pointerType !== "touch") open(false);
+    }
+
+    function leave(event: PointerEvent) {
+      if (event.pointerType !== "touch") close();
+    }
+
+    const detach = holdToInspect(() => open(true))(node);
+    node.addEventListener("pointermove", move);
+    node.addEventListener("pointerleave", leave);
+    node.addEventListener("pointercancel", close);
+    return () => {
+      detach();
+      node.removeEventListener("pointermove", move);
+      node.removeEventListener("pointerleave", leave);
+      node.removeEventListener("pointercancel", close);
+      close();
+    };
+  };
+}

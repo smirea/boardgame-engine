@@ -91,7 +91,7 @@ export type {
   TabletopToolsLike,
 } from "./tabletop-keys.ts";
 
-export { holdToInspect } from "./hold-to-inspect.ts";
+export { holdToInspect, hoverOrHold } from "./hold-to-inspect.ts";
 export { blockAutofill } from "./autofill.ts";
 export { downloadJson, readJsonFile } from "./download.ts";
 export { scheduleIdle } from "./idle.ts";
