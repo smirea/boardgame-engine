@@ -84,12 +84,20 @@
     inset: 0;
     z-index: var(--z-cover, 60);
     display: grid;
+    /* Keep a tall sheet within the space left by the toolbar. */
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     padding: 1rem;
     overflow: hidden;
     background: rgb(12 10 8 / 0.62);
     outline: none;
     transition: opacity 200ms ease;
+  }
+
+  .bge-scrim:not(.table, .aside) > :global(*),
+  .rise > :global(*) {
+    max-height: 100%;
+    min-width: 0;
   }
 
   .rise {

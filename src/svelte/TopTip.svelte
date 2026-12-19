@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { fade } from "svelte/transition";
   import { anchoredTopLayer } from "../browser/top-layer.ts";
-  import { touchPreview } from "../browser/touch-preview.ts";
+  import { previewRegion } from "../browser/touch-preview.ts";
   import { keepViewState } from "./context.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
@@ -65,24 +65,10 @@
   }
 
   let inspecting = $state(false);
-  const preview = touchPreview(".counter", (node) => {
-    inspecting = !!node;
-    open = inspecting;
+  const preview = previewRegion(".counter", (node, touch) => {
+    inspecting = touch;
+    open = !!node;
   });
-  const hover = {
-    onpointerenter: (event: PointerEvent) => {
-      if (event.pointerType !== "touch") open = true;
-    },
-    onpointerleave: (event: PointerEvent) => {
-      if (event.pointerType !== "touch") open = false;
-    },
-    onfocus: () => {
-      open = true;
-    },
-    onblur: () => {
-      if (!inspecting) open = false;
-    },
-  };
   const pingAttachment = $derived(
     pingableFromComponent(
       "@stefan.inc/boardgame-engine/svelte/TopTip.svelte",
@@ -125,7 +111,6 @@
       aria-label={label}
       aria-expanded={open}
       {@attach pingAttachment}
-      {...hover}
     >
       {@render counter()}
     </button>
@@ -140,7 +125,6 @@
       aria-label={label}
       aria-expanded={open}
       {@attach pingAttachment}
-      {...hover}
     >
       {@render counter()}
     </div>

@@ -54,13 +54,17 @@ export function fitBoard(
   };
   const edgeY = (z: number) => point.set(centreX, 0, z).project(probe).y;
 
+  // In projected coordinates +1 is the top. Centre the kept area between
+  // the two insets so a deep hand doesn't also reserve that much sky.
+  const centreY = keep ? keep.bottom - keep.top : 0;
+  const vertical = centreY ? keep!.bounds : bounds;
   const centre = (distance: number) => {
     let low = bounds.minZ;
     let high = bounds.maxZ;
     for (let i = 0; i < 24; i++) {
       const mid = (low + high) / 2;
       place(distance, mid);
-      if (edgeY(bounds.minZ) + edgeY(bounds.maxZ) > 0) high = mid;
+      if (edgeY(vertical.minZ) + edgeY(vertical.maxZ) > 2 * centreY) high = mid;
       else low = mid;
     }
     return (low + high) / 2;

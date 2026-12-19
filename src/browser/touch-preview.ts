@@ -1,9 +1,10 @@
 /**
  * Attach to a preview and its trigger(s). Touching a trigger once inspects it,
  * touching it again lets the usual click through. Controls inside the preview
- * stay single-tap. Mouse, pen and keyboard keep their own hover/focus behavior.
+ * stay single-tap and can call dismiss after acting. Mouse, pen and keyboard
+ * keep their own hover/focus behavior.
  */
-export function touchPreview(selector: string, change?: (trigger: HTMLElement | null) => void) {
+export function touchPreview(selector: string, change?: (trigger: HTMLElement | null, dismiss: () => void) => void) {
   return (region: HTMLElement) => {
     let active: HTMLElement | null = null;
     let touch = false;
@@ -16,7 +17,7 @@ export function touchPreview(selector: string, change?: (trigger: HTMLElement | 
       document.removeEventListener("focusin", outside, true);
       document.removeEventListener("keydown", escape, true);
       window.removeEventListener("blur", close);
-      change?.(null);
+      change?.(null, close);
     }
 
     function outside(event: Event) {
@@ -36,6 +37,10 @@ export function touchPreview(selector: string, change?: (trigger: HTMLElement | 
       if (event.pointerType !== "touch") close();
     }
 
+    function cancel() {
+      touch = false;
+    }
+
     function click(event: MouseEvent) {
       if (!touch || !event.detail) return;
       touch = false;
@@ -53,15 +58,67 @@ export function touchPreview(selector: string, change?: (trigger: HTMLElement | 
       document.addEventListener("focusin", outside, true);
       document.addEventListener("keydown", escape, true);
       window.addEventListener("blur", close);
-      change?.(target);
+      change?.(target, close);
     }
 
     region.addEventListener("pointerdown", down, true);
+    region.addEventListener("pointercancel", cancel, true);
     region.addEventListener("click", click, true);
     return () => {
       close();
       region.removeEventListener("pointerdown", down, true);
+      region.removeEventListener("pointercancel", cancel, true);
       region.removeEventListener("click", click, true);
+    };
+  };
+}
+
+/** One preview shared by the whole region. Only its trigger needs a second tap to act. */
+export function previewRegion(
+  selector: string,
+  change: (region: HTMLElement | null, inspecting: boolean) => void,
+) {
+  return (region: HTMLElement) => {
+    let hovered = false;
+    let focused = false;
+    let inspecting = false;
+    let visible = false;
+    const update = () => {
+      const open = hovered || focused || inspecting;
+      if (!open && !visible) return;
+      visible = open;
+      change(open ? region : null, inspecting);
+    };
+    const hover = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      hovered = event.type === "pointerenter";
+      update();
+    };
+    const focus = (event: FocusEvent) => {
+      const into = event.relatedTarget;
+      if (event.type === "focusout" && into instanceof Node && region.contains(into)) return;
+      focused =
+        event.type === "focusin" &&
+        event.target instanceof Element &&
+        event.target.matches(":focus-visible");
+      update();
+    };
+    const release = touchPreview(selector, (node) => {
+      inspecting = !!node;
+      update();
+    })(region);
+    region.addEventListener("pointerenter", hover);
+    region.addEventListener("pointerleave", hover);
+    region.addEventListener("focusin", focus);
+    region.addEventListener("focusout", focus);
+    return () => {
+      hovered = focused = false;
+      release();
+      update();
+      region.removeEventListener("pointerenter", hover);
+      region.removeEventListener("pointerleave", hover);
+      region.removeEventListener("focusin", focus);
+      region.removeEventListener("focusout", focus);
     };
   };
 }

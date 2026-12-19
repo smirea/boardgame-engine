@@ -2059,8 +2059,15 @@
   }
 
   @media (max-width: 900px) {
-    .bge-lobby-header,
-    .bge-lobby-footer {
+    .bge-lobby-shell {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 0.75rem;
+      pointer-events: auto;
+    }
+
+    .bge-lobby-header {
       flex-wrap: wrap;
       gap: 0.5rem 0.75rem;
     }
@@ -2068,24 +2075,6 @@
     .bge-peers {
       order: 3;
       flex: 1 0 100%;
-    }
-
-    .bge-create-fields {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* Keep the table list and saves side by side on large touch screens. The
-     gaps still belong to the shared drawing surface behind the panels. */
-  @media (max-width: 640px),
-    (max-width: 900px) and (pointer: fine),
-    (max-width: 900px) and (max-height: 700px) {
-    .bge-lobby-shell {
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      padding: 0.75rem;
-      pointer-events: auto;
     }
 
     .bge-lobby-grid {
@@ -2101,6 +2090,15 @@
     .bge-scroll-list {
       flex: none;
       max-height: 18rem;
+    }
+
+    .bge-create-fields {
+      grid-template-columns: 1fr;
+    }
+
+    .bge-lobby-footer {
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
   }
 

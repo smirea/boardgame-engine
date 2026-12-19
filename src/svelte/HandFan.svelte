@@ -1,7 +1,7 @@
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { touchPreview } from "../browser/touch-preview.ts";
+  import { previewRegion } from "../browser/touch-preview.ts";
   import { pingableFromComponent } from "./pingable.ts";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -56,9 +56,7 @@
     role="group"
     aria-label={label}
     data-testid={testid}
-    onpointerenter={(event) => event.pointerType !== "touch" && onhoverchange?.(true)}
-    onpointerleave={(event) => event.pointerType !== "touch" && onhoverchange?.(false)}
-    {@attach touchPreview(".slot", (slot) => onhoverchange?.(!!slot))}
+    {@attach previewRegion(".slot", (node) => onhoverchange?.(!!node))}
     {...rest}
   >
     {#each items as item, index (keyOf(item, index))}
@@ -105,7 +103,7 @@
     pointer-events: auto;
   }
 
-  .slot[data-touch-preview],
+  .slot:global([data-touch-preview]),
   .slot:has(:focus-visible),
   .slot:has(:global(.focus-only):focus) {
     z-index: 5;
@@ -121,7 +119,7 @@
     transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .slot[data-touch-preview] .lift,
+  .slot:global([data-touch-preview]) .lift,
   .slot:has(:focus-visible) .lift,
   .slot:has(:global(.focus-only):focus) .lift {
     transform: var(--raised);
