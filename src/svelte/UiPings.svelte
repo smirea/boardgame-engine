@@ -7,9 +7,10 @@
     pings: readonly UiPingView[];
     domOptions?: UiPingDomOptions;
     fadeMs?: number;
+    border?: import("svelte").Snippet<[color: string, radius: string]>;
   };
 
-  let { pings, domOptions, fadeMs = 650 }: Props = $props();
+  let { pings, domOptions, border, fadeMs = 650 }: Props = $props();
 
   type PlacedPing = {
     id: string;
@@ -201,14 +202,19 @@
           {#each group.pings as ping (ping.id)}
             <div
               class="ring"
+              style:inset={border ? "0" : undefined}
               data-ping-id={ping.id}
               style:--color={ping.color}
               style:opacity={ping.fade}
             >
-              <span class="wave w1"></span>
-              <span class="wave w2"></span>
-              <span class="glow"></span>
-              <span class="frame"></span>
+              {#if border}
+                {@render border(ping.color, group.radius)}
+              {:else}
+                <span class="wave w1"></span>
+                <span class="wave w2"></span>
+                <span class="glow"></span>
+                <span class="frame"></span>
+              {/if}
             </div>
           {/each}
         </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { holdToInspect } from "../browser/hold-to-inspect.ts";
   import { onDestroy, untrack, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import {
@@ -107,6 +108,13 @@
     }, delay ?? 110);
   }
 
+  function inspect() {
+    if (disabled || pinned) return false;
+    cancelTimers();
+    open = true;
+    return true;
+  }
+
   function scheduleClose() {
     cancelTimers();
     if (!interactive) {
@@ -120,6 +128,7 @@
   }
 
   function leaveSheet(event: PointerEvent) {
+    if (event.pointerType === "touch") return;
     const next = event.relatedTarget;
     if (!(next instanceof Node && anchorEl?.contains(next))) scheduleClose();
   }
@@ -235,11 +244,17 @@
     onpointermove={(event) => {
       if (!suppressPreview && event.pointerType !== "touch") show();
     }}
-    onpointerleave={scheduleClose}
+    {@attach holdToInspect(inspect)}
+    onpointerleave={(event) => { if (event.pointerType !== "touch") scheduleClose(); }}
     onfocusin={handleFocusIn}
     onfocusout={handleFocusOut}
     onclick={(event) => {
       if (isDisabledTrigger(event.target)) show();
+      else if (
+        event instanceof PointerEvent && event.pointerType === "touch" &&
+        event.target instanceof Element && !popoverEl?.contains(event.target) &&
+        !event.target.closest("button, a, [role=button], label, input, select, textarea")
+      ) inspect();
     }}
   >
     {@render trigger()}
@@ -254,6 +269,7 @@
     position: relative;
     display: inline-flex;
     align-items: center;
+    -webkit-touch-callout: none;
   }
 
   .bge-popover {
