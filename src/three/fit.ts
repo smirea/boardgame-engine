@@ -57,7 +57,7 @@ export function fitBoard(
   // In projected coordinates +1 is the top. Centre the kept area between
   // the two insets so a deep hand doesn't also reserve that much sky.
   const centreY = keep ? keep.bottom - keep.top : 0;
-  const vertical = centreY ? keep!.bounds : bounds;
+  const vertical = keep?.bounds ?? bounds;
   const centre = (distance: number) => {
     let low = bounds.minZ;
     let high = bounds.maxZ;

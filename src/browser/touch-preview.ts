@@ -73,9 +73,10 @@ export function touchPreview(selector: string, change?: (trigger: HTMLElement | 
   };
 }
 
-/** One preview shared by the whole region. Only its trigger needs a second tap to act. */
+/** Hover and keyboard focus share one preview. Pass a trigger selector to also
+ * preview on the first tap, or null to keep all actions immediately tappable. */
 export function previewRegion(
-  selector: string,
+  selector: string | null,
   change: (region: HTMLElement | null, inspecting: boolean) => void,
 ) {
   return (region: HTMLElement) => {
@@ -103,17 +104,19 @@ export function previewRegion(
         event.target.matches(":focus-visible");
       update();
     };
-    const release = touchPreview(selector, (node) => {
-      inspecting = !!node;
-      update();
-    })(region);
+    const release = selector
+      ? touchPreview(selector, (node) => {
+          inspecting = !!node;
+          update();
+        })(region)
+      : undefined;
     region.addEventListener("pointerenter", hover);
     region.addEventListener("pointerleave", hover);
     region.addEventListener("focusin", focus);
     region.addEventListener("focusout", focus);
     return () => {
       hovered = focused = false;
-      release();
+      release?.();
       update();
       region.removeEventListener("pointerenter", hover);
       region.removeEventListener("pointerleave", hover);
