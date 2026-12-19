@@ -1,5 +1,11 @@
 # @stefan.inc/boardgame-engine
 
+## 0.6.2
+
+### Patch Changes
+
+- 268a7c6: Keep a touch inspection from activating its target when a previously focused control loses focus on release.
+
 ## 0.6.1
 
 ### Patch Changes
