@@ -193,12 +193,6 @@ export function placeSeats<SeatId extends string>(
   seats: readonly SeatId[],
   anchor?: SeatId,
 ): Map<SeatCorner, SeatId> {
-  if (seats.length === 0) return new Map();
-  const start = Math.max(0, anchor !== undefined ? seats.indexOf(anchor) : 0);
-  const count = Math.min(seats.length, CLOCKWISE_CORNERS.length);
-  const placed = new Map<SeatCorner, SeatId>();
-  for (let index = 0; index < count; index++) {
-    placed.set(CLOCKWISE_CORNERS[index]!, seats[(start + index) % seats.length]!);
-  }
-  return placed;
+  const order = seatOrderFrom(seats, anchor).slice(0, CLOCKWISE_CORNERS.length);
+  return new Map(order.map((seat, index) => [CLOCKWISE_CORNERS[index]!, seat]));
 }

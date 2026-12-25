@@ -65,6 +65,14 @@ export function imageAsset(
   };
 }
 
+async function fetchAsset(label: string, url: string, init: RequestInit): Promise<Response> {
+  const response = await fetch(url, init);
+  if (!response.ok) {
+    throw new Error(`Failed to load ${label} asset ${url}: HTTP ${response.status}`);
+  }
+  return response;
+}
+
 export function jsonAsset<T = unknown>(
   url: string,
   options?: AssetMetaOptions & { init?: RequestInit },
@@ -74,10 +82,7 @@ export function jsonAsset<T = unknown>(
     group: options?.group,
     priority: options?.priority,
     load: async (signal) => {
-      const response = await fetch(url, { ...options?.init, signal });
-      if (!response.ok) {
-        throw new Error(`Failed to load JSON asset ${url}: HTTP ${response.status}`);
-      }
+      const response = await fetchAsset("JSON", url, { ...options?.init, signal });
       return (await response.json()) as T;
     },
   };
@@ -92,10 +97,7 @@ export function textAsset(
     group: options?.group,
     priority: options?.priority,
     load: async (signal) => {
-      const response = await fetch(url, { ...options?.init, signal });
-      if (!response.ok) {
-        throw new Error(`Failed to load text asset ${url}: HTTP ${response.status}`);
-      }
+      const response = await fetchAsset("text", url, { ...options?.init, signal });
       return await response.text();
     },
   };
@@ -110,10 +112,7 @@ export function bufferAsset(
     group: options?.group,
     priority: options?.priority,
     load: async (signal) => {
-      const response = await fetch(url, { ...options?.init, signal });
-      if (!response.ok) {
-        throw new Error(`Failed to load binary asset ${url}: HTTP ${response.status}`);
-      }
+      const response = await fetchAsset("binary", url, { ...options?.init, signal });
       return await response.arrayBuffer();
     },
   };

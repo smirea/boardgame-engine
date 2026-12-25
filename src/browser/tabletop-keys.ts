@@ -1,4 +1,10 @@
-import { focusedControl, isModalOpen, isTyping, isUnavailable } from "./keys.ts";
+import {
+  focusedControl,
+  isInAttribute,
+  isModalOpen,
+  isTyping,
+  isUnavailable,
+} from "./keys.ts";
 import type { Covers } from "./keys.ts";
 import type { PingHit } from "./ui-ping.ts";
 
@@ -57,11 +63,7 @@ export function createTabletopKeyHandler(config: TabletopKeyConfig): TabletopKey
 
   function onkeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.isComposing) return;
-    for (const attr of ignoreAttrs) {
-      if (event.composedPath().some((node) => node instanceof Element && node.hasAttribute(attr))) {
-        return;
-      }
-    }
+    if (ignoreAttrs.some((attr) => isInAttribute(event, attr))) return;
     if (event.key === "Escape" && handleEscape(event)) return;
     if (isTyping(event, ignoreAttrs) || event.metaKey || event.ctrlKey || event.altKey) return;
 

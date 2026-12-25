@@ -163,6 +163,18 @@ export function transformPingFeedback(content, file) {
 
   const lineAt = (/** @type {number} */ offset) => content.slice(0, offset).split("\n").length;
 
+  /**
+   * Rewrites `name(...)` in an attach tag to `name.at(loc, component, data)(...)`.
+   * @param {any} expression
+   * @param {any} root
+   * @param {string} [data]
+   */
+  const addSource = (expression, root, data = "") => {
+    if (root.alreadyAt) return;
+    const loc = JSON.stringify(`${file}:${lineAt(expression.start)}`);
+    edits.push({ at: root.calleeEnd, text: `.at(${loc}, ${nameJson}${data})` });
+  };
+
   /** @param {any} element */
   const processElement = (element) => {
     const attrs = element.attributes ?? [];
@@ -196,35 +208,18 @@ export function transformPingFeedback(content, file) {
           alreadyHasHelper = true;
         } else if (pingableLocals.has(root.name)) {
           hasPingable = true;
-          if (!root.alreadyAt) {
-            const loc = JSON.stringify(`${file}:${lineAt(attr.expression.start)}`);
-            edits.push({
-              at: root.calleeEnd,
-              text: `.at(${loc}, ${nameJson})`,
-            });
-          }
+          addSource(attr.expression, root);
         } else if (bgeFeedbackLocals.has(root.name)) {
           hasBgeFeedback = true;
-          if (!root.alreadyAt) {
-            const loc = JSON.stringify(`${file}:${lineAt(attr.expression.start)}`);
-            const bare = attr.expression.arguments.length === 0 ? bareFeedbackData : "";
-            edits.push({
-              at: root.calleeEnd,
-              text: `.at(${loc}, ${nameJson}${bare})`,
-            });
-          }
+          addSource(attr.expression, root, attr.expression.arguments.length === 0 ? bareFeedbackData : "");
         } else if (externalFeedbackLocals.has(root.name)) {
           externalFeedbackAttr = attr;
         }
       }
     }
 
-    if (!hasDomPing || hasPingable || noFeedback || alreadyHasHelper) return;
-
-    if (hasBgeFeedback) {
-      // `@stefan.inc/boardgame-engine/feedback`'s `feedback()` already marks explicit feedback.
-      return;
-    }
+    // `@stefan.inc/boardgame-engine/feedback`'s `feedback()` already marks explicit feedback.
+    if (!hasDomPing || hasPingable || hasBgeFeedback || noFeedback || alreadyHasHelper) return;
 
     if (externalFeedbackAttr) {
       needExplicitHelper = true;
@@ -273,15 +268,10 @@ export function transformPingFeedback(content, file) {
       }
     } else if (node.type === "AttachTag") {
       const root = callRoot(node.expression);
-      if (root && !root.alreadyAt) {
-        if (pingableLocals.has(root.name)) {
-          const loc = JSON.stringify(`${file}:${lineAt(node.expression.start)}`);
-          edits.push({ at: root.calleeEnd, text: `.at(${loc}, ${nameJson})` });
-        } else if (bgeFeedbackLocals.has(root.name)) {
-          const loc = JSON.stringify(`${file}:${lineAt(node.expression.start)}`);
-          const bare = node.expression.arguments.length === 0 ? bareFeedbackData : "";
-          edits.push({ at: root.calleeEnd, text: `.at(${loc}, ${nameJson}${bare})` });
-        }
+      if (root && pingableLocals.has(root.name)) {
+        addSource(node.expression, root);
+      } else if (root && bgeFeedbackLocals.has(root.name)) {
+        addSource(node.expression, root, node.expression.arguments.length === 0 ? bareFeedbackData : "");
       }
       return;
     }

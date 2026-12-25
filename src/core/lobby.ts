@@ -1,4 +1,5 @@
-import type { Point2D, Stroke } from "./sketch.ts";
+import { isRecord } from "./save.ts";
+import { isPoint2D, type Point2D, type Stroke } from "./sketch.ts";
 
 /** Default shared elected-host room for lobby presence and background drawing. Never published to the game list. */
 export const DEFAULT_LOBBY_ROOM = "__lobby__";
@@ -71,27 +72,13 @@ export function resolveLobbyPlayerColor(
   return palette[Math.abs(hash) % palette.length] ?? "#e2b659";
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isPoint(value: unknown): value is Point2D {
-  return (
-    isRecord(value) &&
-    typeof value["x"] === "number" &&
-    Number.isFinite(value["x"]) &&
-    typeof value["y"] === "number" &&
-    Number.isFinite(value["y"])
-  );
-}
-
 function isStroke(value: unknown): value is Stroke {
   return (
     isRecord(value) &&
     typeof value["id"] === "string" &&
     value["id"].length > 0 &&
     Array.isArray(value["points"]) &&
-    value["points"].every(isPoint)
+    value["points"].every(isPoint2D)
   );
 }
 

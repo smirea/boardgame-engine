@@ -1,6 +1,7 @@
 import {
   buildPingFeedbackData,
   formatPingFeedbackName,
+  isPlainObject,
   normalizePingTokens,
   parsePingTarget,
 } from "../core/ping-feedback.ts";
@@ -122,12 +123,6 @@ const IGNORED_DATA_ATTRS = new Set([
 const registered = new Map<Element, RegisteredEntry>();
 const explicitFeedbackCounts = new WeakMap<Element, number>();
 let activeBridge: ActiveBridge | null = null;
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== "object") return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-}
 
 function kebabToCamel(name: string): string {
   return name.replace(/-([a-z0-9])/g, (_, ch: string) => ch.toUpperCase());

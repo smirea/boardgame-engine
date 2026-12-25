@@ -102,18 +102,21 @@ describe("createVideoTimeline", () => {
         .build(),
     ).toThrow(/unknown shot/);
 
-    const colliding = createVideoTimeline<"a">(30)
-      .shot({ id: "a", code: "01", title: "A", durationMs: 4000, meta: {} })
-      .voice({
-        id: "v1",
-        src: "/v1.mp3",
-        speaker: "a",
-        speakerLabel: "A",
-        quote: "One",
-        clipStartSec: 0,
-        clipEndSec: 1.5,
-        at: 500,
-      })
+    const firstLine = () =>
+      createVideoTimeline<"a">(30)
+        .shot({ id: "a", code: "01", title: "A", durationMs: 4000, meta: {} })
+        .voice({
+          id: "v1",
+          src: "/v1.mp3",
+          speaker: "a",
+          speakerLabel: "A",
+          quote: "One",
+          clipStartSec: 0,
+          clipEndSec: 1.5,
+          at: 500,
+        });
+
+    const colliding = firstLine()
       .voice({
         id: "v2",
         src: "/v2.mp3",
@@ -128,18 +131,7 @@ describe("createVideoTimeline", () => {
 
     expect(() => colliding.validate()).toThrow(/collide/);
 
-    const withSfx = createVideoTimeline<"a">(30)
-      .shot({ id: "a", code: "01", title: "A", durationMs: 4000, meta: {} })
-      .voice({
-        id: "v1",
-        src: "/v1.mp3",
-        speaker: "a",
-        speakerLabel: "A",
-        quote: "One",
-        clipStartSec: 0,
-        clipEndSec: 1.5,
-        at: 500,
-      })
+    const withSfx = firstLine()
       .voice({
         id: "scream",
         src: "/scream.mp3",

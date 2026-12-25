@@ -64,10 +64,6 @@ export class TrailerAudioPlayer {
   #decodeVoices(ctx: AudioContext): Promise<Map<string, DecodedAudioClip>> {
     if (this.#decodedPromise) return this.#decodedPromise;
     const uniqueSrcs = [...new Set(this.#options.voiceSrcs ?? [])];
-    if (uniqueSrcs.length === 0) {
-      this.#decodedPromise = Promise.resolve(new Map());
-      return this.#decodedPromise;
-    }
     this.#decodedPromise = (async () => {
       const map = new Map<string, DecodedAudioClip>();
       await Promise.all(

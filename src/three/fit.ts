@@ -23,6 +23,14 @@ export type CameraPlacement = {
 
 export const DEFAULT_TILT = 0.3;
 
+const cornersOf = ({ minX, maxX, minZ, maxZ }: BoardBounds) =>
+  [
+    [minX, minZ],
+    [maxX, minZ],
+    [minX, maxZ],
+    [maxX, maxZ],
+  ] as const;
+
 // Computes a tilted perspective camera placement showing all of `bounds` while keeping `keep.bounds` clear of edge HUD panels.
 export function fitBoard(
   bounds: BoardBounds,
@@ -33,12 +41,7 @@ export function fitBoard(
 ): CameraPlacement {
   const probe = new PerspectiveCamera(fov, aspect, 1, 2000);
   const centreX = (bounds.minX + bounds.maxX) / 2;
-  const corners = [
-    [bounds.minX, bounds.minZ],
-    [bounds.maxX, bounds.minZ],
-    [bounds.minX, bounds.maxZ],
-    [bounds.maxX, bounds.maxZ],
-  ] as const;
+  const corners = cornersOf(bounds);
   const point = new Vector3();
 
   let shiftX = 0;
@@ -70,14 +73,7 @@ export function fitBoard(
     return (low + high) / 2;
   };
 
-  const kept = keep
-    ? ([
-        [keep.bounds.minX, keep.bounds.minZ],
-        [keep.bounds.maxX, keep.bounds.minZ],
-        [keep.bounds.minX, keep.bounds.maxZ],
-        [keep.bounds.maxX, keep.bounds.maxZ],
-      ] as const)
-    : [];
+  const kept = keep ? cornersOf(keep.bounds) : [];
 
   const halfWidth = (distance: number) => distance * Math.tan((fov * Math.PI) / 360) * aspect;
   const fits = (distance: number) => {

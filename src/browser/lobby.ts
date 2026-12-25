@@ -195,11 +195,8 @@ export function createLobbyClient<Meta = Record<string, unknown>>(
   });
 
   const unsubState = roomSession.on("state", (state) => {
-    if (roomSession?.role === "peer" && !stateSynced) {
-      sketch.restore(state.drawings as Record<string, Stroke[]>);
-      stateSynced = true;
-    } else if (roomSession?.role === "host") {
-      // Adopted a newer canvas state from a peer during host failover.
+    // A peer restores once. The host also adopts a newer canvas state from a peer during failover.
+    if (roomSession?.role === "host" || (roomSession?.role === "peer" && !stateSynced)) {
       sketch.restore(state.drawings as Record<string, Stroke[]>);
       stateSynced = true;
     }
@@ -225,12 +222,7 @@ export function createLobbyClient<Meta = Record<string, unknown>>(
       return;
     }
     sketch.receive(msg);
-    if (roomSession?.role === "host") {
-      roomSession.send(msg, { except: from });
-      if (msg.t === "stroke" || msg.t === "strokes" || msg.t === "draw-clear") {
-        scheduleCanvasState();
-      }
-    }
+    if (roomSession?.role === "host") roomSession.send(msg, { except: from });
   });
 
   const unsubError = roomSession.on("error", (error) => {

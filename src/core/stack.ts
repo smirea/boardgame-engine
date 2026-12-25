@@ -52,11 +52,7 @@ export function findFrameTopDown<F extends StackFrame>(
   stack: readonly F[],
   predicate: (frame: F) => boolean,
 ): F | undefined {
-  for (let i = stack.length - 1; i >= 0; i--) {
-    const frame = stack[i]!;
-    if (predicate(frame)) return frame;
-  }
-  return undefined;
+  return stack.findLast(predicate);
 }
 
 // Buffers `emitFrames` calls inside `fn` in natural FIFO order, then pushes them LIFO onto the stack on exit.
@@ -178,12 +174,10 @@ export type StackSession<State, Frame extends StackFrame, Cmd, Ev, Cue> = {
   replaceState: (next: State) => void;
 };
 
-export type StackEngineConfig<State, Frame extends StackFrame, Cmd, Ev, Cue> = {
-  getStack: (state: State) => Frame[];
-  isWait: (frame: Frame) => boolean;
-  runAuto: (draft: State, frame: Frame) => void;
-  interrupt?: ((draft: State) => boolean) | undefined;
-  pruneWait?: ((draft: State, frame: Frame) => boolean) | undefined;
+export type StackEngineConfig<State, Frame extends StackFrame, Cmd, Ev, Cue> = ResolveStackOptions<
+  State,
+  Frame
+> & {
   check: (state: State, cmd: Cmd) => string | null;
   apply: (draft: State, cmd: Cmd) => void;
   afterStep?:
@@ -195,7 +189,6 @@ export type StackEngineConfig<State, Frame extends StackFrame, Cmd, Ev, Cue> = {
   deriveCues?:
     | ((before: State, after: State, cmd: Cmd, trace: readonly Frame[]) => Cue[])
     | undefined;
-  maxSteps?: number | undefined;
 };
 
 export type StackEngine<State, Frame extends StackFrame, Cmd, Ev, Cue> = {
@@ -223,14 +216,7 @@ export function createStackEngine<
       withFrameScope(config.getStack(typedDraft), () => {
         config.apply(typedDraft, cmd);
       });
-      trace = resolveStack(typedDraft, {
-        getStack: config.getStack,
-        isWait: config.isWait,
-        runAuto: config.runAuto,
-        interrupt: config.interrupt,
-        pruneWait: config.pruneWait,
-        maxSteps: config.maxSteps,
-      });
+      trace = resolveStack(typedDraft, config);
     });
 
     const nextState = config.afterStep

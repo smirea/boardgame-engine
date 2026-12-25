@@ -70,14 +70,9 @@ export class CursorTracker {
   }
 
   retain(connectedIds: ReadonlySet<string>): void {
-    let changed = false;
     for (const id of this.#entries.keys()) {
-      if (!connectedIds.has(id)) {
-        this.update(id, null);
-        changed = true;
-      }
+      if (!connectedIds.has(id)) this.update(id, null);
     }
-    if (changed) this.#schedule();
   }
 
   subscribe(listener: (cursors: Readonly<Record<string, TrackedCursor>>) => void): () => void {

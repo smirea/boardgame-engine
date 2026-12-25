@@ -322,7 +322,7 @@ export function decodeStrokes(encoded: EncodedStrokeSet): Stroke[] {
 const isObj = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-const isPoint2D = (value: unknown): value is Point2D =>
+export const isPoint2D = (value: unknown): value is Point2D =>
   isObj(value) &&
   typeof value["x"] === "number" &&
   Number.isFinite(value["x"]) &&
