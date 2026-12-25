@@ -10,7 +10,7 @@
       "devDependencies": {
         "@changesets/cli": "^3.0.3",
         "@stefan.inc/feedback-engine": "^1.17.0",
-        "@stefan.inc/game-networking": "^0.6.0",
+        "@stefan.inc/game-networking": "^0.6.1",
         "@threlte/core": "^8.7.0",
         "@threlte/extras": "^9.23.1",
         "@types/bun": "^1.4.5",
@@ -175,7 +175,7 @@
 
     "@stefan.inc/feedback-engine": ["@stefan.inc/feedback-engine@1.17.0", "", { "dependencies": { "dom-accessibility-api": "^0.7.1", "modern-screenshot": "^4.7.0", "oxc-parser": "^0.158.0" }, "peerDependencies": { "svelte": "^5.29.0" }, "bin": { "feedback-engine": "src/cli/index.js" } }, "sha512-8RE4I9j5q9plhyaqDBBFtwH5yd2Nxf9wqQTBQ6ISedYOOqF/59pUL9WnTss9KJJ+qwM6SlKuWndqBewbL+EsQg=="],
 
-    "@stefan.inc/game-networking": ["@stefan.inc/game-networking@0.6.0", "", {}, "sha512-qL7zLkO8JaQI1QkHspdBNNgObgX/bkfGRCqPY0w3GugIAklODrHToWch5OPS4WWHQD2wELXbbWEXxwnNATCB1A=="],
+    "@stefan.inc/game-networking": ["@stefan.inc/game-networking@0.6.1", "", {}, "sha512-RkpslQCjGsUvkzrGfjydErglS7cOme3aLtJ1+dJ9hKJPkjRAUFVxad00GRT5v5k7cnOpAsBtnz79mhZE6HqTGg=="],
 
     "@sveltejs/acorn-typescript": ["@sveltejs/acorn-typescript@1.0.13", "", { "peerDependencies": { "acorn": "^8.9.0" } }, "sha512-wgKggnhZVL9Bfx1OaKKTrYY9BFRk6C8UAkQNUcIv1+llzYrIqy+RZm5HPKzn0NpEBvTVhTqB4kQyllZywsRBRQ=="],
 
