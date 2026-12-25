@@ -2,15 +2,9 @@
   import { resolvePingElement, scrollClip, topModal } from "../browser/ui-ping.ts";
   import type { UiPingDomOptions, UiPingView } from "../browser/ui-ping.ts";
   import { inkOn } from "../core/tokens.ts";
+  import type { UiPingsProps } from "./UiPings.svelte.d.ts";
 
-  type Props = {
-    pings: readonly UiPingView[];
-    domOptions?: UiPingDomOptions;
-    fadeMs?: number;
-    border?: import("svelte").Snippet<[color: string, radius: string]>;
-  };
-
-  let { pings, domOptions, border, fadeMs = 650 }: Props = $props();
+  let { pings, domOptions, border, fadeMs = 650 }: UiPingsProps = $props();
 
   type PlacedPing = {
     id: string;
@@ -79,36 +73,20 @@
       }));
       const key = [...new Set(entries.map((entry) => entry.target))].join("|");
 
-      if (clip && raw.bottom <= clip.top + 4) {
+      // Scrolled out of its clip box: a marker on the edge it left through.
+      const above = clip && raw.bottom <= clip.top + 4;
+      if (clip && (above || raw.top >= clip.bottom - 4)) {
+        const mode = above ? "above" : "below";
         const cx = clamp(raw.left + raw.width / 2, clip.left + 24, clip.right - 24);
         out.push({
-          key: `above:${key}`,
-          mode: "above",
+          key: `${mode}:${key}`,
+          mode,
           left: Math.round(cx),
-          top: Math.round(clip.top + 6),
+          top: Math.round(above ? clip.top + 6 : clip.bottom - 6),
           width: 0,
           height: 0,
           radius: "999px",
-          tagSide: "below",
-          tagX: Math.round(cx),
-          caretOffset: 0,
-          sx: 1,
-          sy: 1,
-          pings: mapped,
-        });
-        continue;
-      }
-      if (clip && raw.top >= clip.bottom - 4) {
-        const cx = clamp(raw.left + raw.width / 2, clip.left + 24, clip.right - 24);
-        out.push({
-          key: `below:${key}`,
-          mode: "below",
-          left: Math.round(cx),
-          top: Math.round(clip.bottom - 6),
-          width: 0,
-          height: 0,
-          radius: "999px",
-          tagSide: "above",
+          tagSide: above ? "below" : "above",
           tagX: Math.round(cx),
           caretOffset: 0,
           sx: 1,

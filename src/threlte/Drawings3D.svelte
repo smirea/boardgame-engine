@@ -3,15 +3,7 @@
   import { onDestroy } from "svelte";
   import { CatmullRomCurve3, TubeGeometry, Vector3 } from "three";
   import type { DrawingLayer, Point2D } from "../core/sketch.ts";
-
-  type Props = {
-    drawings: readonly DrawingLayer[];
-    y?: number;
-    radius?: number;
-    outlineRadius?: number;
-    radialSegments?: number;
-    outlineColor?: string;
-  };
+  import type { Drawings3DProps } from "./Drawings3D.svelte.d.ts";
 
   let {
     drawings,
@@ -20,7 +12,7 @@
     outlineRadius = 0.35,
     radialSegments = 6,
     outlineColor = "#1a140e",
-  }: Props = $props();
+  }: Drawings3DProps = $props();
 
   const { invalidate } = useThrelte();
 

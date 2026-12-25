@@ -74,6 +74,15 @@ export function __bgeExplicitFeedback(): Attachment<Element> {
   return (element) => markExplicitFeedback(element);
 }
 
+/** Internal helper: a built-in component's ping data, plus whatever its caller's `feedbackData()` adds. */
+export function withFeedbackData(base: object, feedbackData: (() => unknown) | undefined): object {
+  const extra = feedbackData?.();
+  if (extra && typeof extra === "object" && !Array.isArray(extra)) {
+    return { ...base, ...(extra as Record<string, unknown>) };
+  }
+  return extra !== undefined ? { ...base, value: extra } : base;
+}
+
 /** Internal helper for built-in tabletop components so they report caller `feedbackSource` or a distinct component fallback. */
 export function pingableFromComponent(
   defaultSource: string,

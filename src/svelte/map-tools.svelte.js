@@ -115,12 +115,10 @@ export class MapTools {
 
   #erase(point, radius) {
     if (!this.#enabled()) return;
-    const opts =
-      this.#minEraseFragment !== undefined
-        ? { minFragmentLength: this.#minEraseFragment }
-        : undefined;
     for (const [owner, strokes] of Object.entries(this.#sink.drawings)) {
-      const result = eraseStrokesAlong(strokes, this.#erasedAt, point, radius, this.#nextId, opts);
+      const result = eraseStrokesAlong(strokes, this.#erasedAt, point, radius, this.#nextId, {
+        minFragmentLength: this.#minEraseFragment,
+      });
       if (result.changed) this.#sink.redraw(owner, result.strokes);
     }
     this.#erasedAt = point;

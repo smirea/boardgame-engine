@@ -3,16 +3,9 @@
   import type { Snippet } from "svelte";
   import { onMount } from "svelte";
   import { Spring } from "svelte/motion";
+  import type { Pop3DProps } from "./Pop3D.svelte.d.ts";
 
-  type Props = {
-    position: [number, number, number];
-    delay?: number;
-    stiffness?: number;
-    damping?: number;
-    children: Snippet;
-  };
-
-  let { position, delay = 0, stiffness = 0.16, damping = 0.38, children }: Props = $props();
+  let { position, delay = 0, stiffness = 0.16, damping = 0.38, children }: Pop3DProps = $props();
   const { invalidate } = useThrelte();
 
   // svelte-ignore state_referenced_locally

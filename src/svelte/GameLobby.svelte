@@ -1,6 +1,6 @@
 <script lang="ts" generics="Save = unknown, Meta = Record<string, unknown>">
   import type { Snippet } from "svelte";
-  import { onDestroy, untrack } from "svelte";
+  import { untrack } from "svelte";
   import { downloadJson } from "../browser/download.ts";
   import { isTyping } from "../browser/keys.ts";
   import type { LobbyClient, LobbySnapshot } from "../browser/lobby.ts";
@@ -21,35 +21,15 @@
     Stroke,
   } from "../core/sketch.ts";
   import CloseButton from "./CloseButton.svelte";
+  import type {
+    LobbyCreateRequest,
+    LobbyError,
+    LobbyJoinRequest,
+    LobbyLabels,
+  } from "./GameLobby.svelte.d.ts";
   import { pingableFromComponent } from "./pingable.ts";
   import Scrim from "./Scrim.svelte";
   import SketchOverlay2D from "./SketchOverlay2D.svelte";
-
-  type LobbyCreateRequest<S = Save, M = Meta> = {
-    title: string;
-    password?: string;
-    save: SavedGameEntry<S, M> | null;
-    mode: "host" | "solo";
-  };
-
-  type LobbyJoinRequest = {
-    room: string;
-    password?: string;
-  };
-
-  type LobbyLabels = {
-    newGame?: string;
-    createOnline?: string;
-    playSolo?: string;
-    savedGames?: string;
-    openGames?: string;
-  };
-
-  type LobbyError = {
-    room?: string;
-    code?: string;
-    message: string;
-  };
 
   type Props = {
     title: string;
@@ -173,7 +153,6 @@
   }
 
   $effect(() => {
-    void saveLibrary;
     void refreshSaves();
   });
 
@@ -335,11 +314,7 @@
     erasing = false;
     lastEraseAt = null;
     if (lobbyClient) lobbyClient.clearMyDrawings();
-    else {
-      const next = { ...localDrawings };
-      delete next[selfDrawId];
-      localDrawings = next;
-    }
+    else replaceStrokes(selfDrawId, []);
   }
 
   function eraseAt(point: Point2D) {
@@ -425,10 +400,6 @@
       eraserPreview = null;
     }
   }
-
-  onDestroy(() => {
-    lobbyClient?.close();
-  });
 
   function submitInitialName(event: SubmitEvent) {
     event.preventDefault();

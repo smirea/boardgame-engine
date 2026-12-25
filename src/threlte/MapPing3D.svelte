@@ -5,15 +5,9 @@
   import type { Mesh, MeshBasicMaterial } from "three";
   import type { MapPingView } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
+  import type { MapPing3DProps } from "./MapPing3D.svelte.d.ts";
 
-  type Props = {
-    ping: MapPingView;
-    elevation?: number;
-    waveMs?: number;
-    fadeMs?: number;
-  };
-
-  let { ping, elevation = 0.75, waveMs = 1500, fadeMs = 650 }: Props = $props();
+  let { ping, elevation = 0.75, waveMs = 1500, fadeMs = 650 }: MapPing3DProps = $props();
 
   const { invalidate } = useThrelte();
   const WAVES = [0, 1 / 3, 2 / 3] as const;

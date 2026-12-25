@@ -6,21 +6,7 @@
   import { computeFlipTransform } from "../browser/flight.ts";
   import { prefersReducedMotion } from "../browser/motion.ts";
   import { inkOn } from "../core/tokens.ts";
-
-  type Props = Omit<HTMLAttributes<HTMLDivElement>, "color" | "children"> & {
-    name: string;
-    color: string;
-    mine?: boolean;
-    kicker?: string;
-    /** Selector for the corner seat element this card grows out of and returns into. */
-    originSelector?: string;
-    holdMs?: number;
-    growMs?: number;
-    shrinkMs?: number;
-    onstart?: () => void;
-    ondone: () => void;
-    children?: Snippet;
-  };
+  import type { TurnInterludeProps } from "./TurnInterlude.svelte.d.ts";
 
   let {
     name,
@@ -36,7 +22,7 @@
     class: className = "",
     children,
     ...rest
-  }: Props = $props();
+  }: TurnInterludeProps = $props();
 
   const label = $derived(kicker ?? (mine ? "Your turn" : `${name}'s turn`));
 

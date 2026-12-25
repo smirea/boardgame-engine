@@ -5,14 +5,9 @@
   import { Spring } from "svelte/motion";
   import type { RemoteCursorView } from "../core/sketch.ts";
   import { inkOn } from "../core/tokens.ts";
+  import type { RemoteCursor3DProps } from "./RemoteCursor3D.svelte.d.ts";
 
-  type Props = {
-    cursor: RemoteCursorView;
-    tipY?: number;
-    restAfterMs?: number;
-  };
-
-  let { cursor, tipY = 0.65, restAfterMs = 3000 }: Props = $props();
+  let { cursor, tipY = 0.65, restAfterMs = 3000 }: RemoteCursor3DProps = $props();
 
   const { invalidate } = useThrelte();
 

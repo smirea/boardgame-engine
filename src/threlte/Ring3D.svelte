@@ -4,15 +4,7 @@
   import { backOut } from "svelte/easing";
   import { Tween } from "svelte/motion";
   import type { Point2D } from "../core/sketch.ts";
-
-  type Props = {
-    at: Point2D;
-    color: string;
-    elevation?: number;
-    innerRadius?: number;
-    outerRadius?: number;
-    duration?: number;
-  };
+  import type { Ring3DProps } from "./Ring3D.svelte.d.ts";
 
   let {
     at,
@@ -21,7 +13,7 @@
     innerRadius = 3.8,
     outerRadius = 4.8,
     duration = 650,
-  }: Props = $props();
+  }: Ring3DProps = $props();
 
   const { invalidate } = useThrelte();
   // svelte-ignore state_referenced_locally

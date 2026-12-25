@@ -1,27 +1,8 @@
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
   import type { Voter } from "../core/table.ts";
-  import { pingableFromComponent } from "./pingable.ts";
-
-  type Props = Omit<HTMLButtonAttributes, "disabled" | "onclick" | "children"> & {
-    label: string;
-    tally: string;
-    voters: readonly Voter[];
-    on: boolean;
-    onclick: () => void;
-    caption?: string;
-    disabled?: boolean;
-    surface?: "solid" | "outline";
-    tone?: "good" | "danger";
-    warn?: boolean;
-    showCheck?: boolean;
-    ping?: string;
-    pingFallback?: string | readonly string[];
-    feedbackName?: string;
-    feedbackSource?: string;
-    feedbackData?: () => unknown;
-    testid?: string;
-  };
+  import { pingableFromComponent, withFeedbackData } from "./pingable.ts";
+  import type { VoteButtonProps } from "./VoteButton.svelte.d.ts";
 
   let {
     label,
@@ -43,7 +24,7 @@
     testid,
     class: className = "",
     ...rest
-  }: Props = $props();
+  }: VoteButtonProps = $props();
 
   const agreed = $derived(voters.filter((voter) => voter.voted));
   const count = $derived(agreed.length);
@@ -70,20 +51,17 @@
           fallback: pingFallback,
           name: feedbackName ?? label,
           source: feedbackSource,
-          data: () => {
-            const extra = feedbackData?.();
-            const base = {
-              label,
-              count,
-              of: voters.length,
-              on,
-              ...(disabled ? { disabled: true } : {}),
-            };
-            if (extra && typeof extra === "object" && !Array.isArray(extra)) {
-              return { ...base, ...(extra as Record<string, unknown>) };
-            }
-            return extra !== undefined ? { ...base, value: extra } : base;
-          },
+          data: () =>
+            withFeedbackData(
+              {
+                label,
+                count,
+                of: voters.length,
+                on,
+                ...(disabled ? { disabled: true } : {}),
+              },
+              feedbackData,
+            ),
         }
       : null,
   )}

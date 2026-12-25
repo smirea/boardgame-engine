@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Beacon from "./Beacon.svelte";
-  import { pingableFromComponent } from "./pingable.ts";
+  import { pingableFromComponent, withFeedbackData } from "./pingable.ts";
 
   type Props = {
     label: string;
@@ -93,20 +93,17 @@
             fallback: pingFallback,
             name: feedbackName ?? (label || undefined),
             source: feedbackSource,
-            data: () => {
-              const extra = feedbackData?.();
-              const base = {
-                label,
-                count,
-                ready: interactive,
-                ...(activeShuffle ? { shuffling: true } : {}),
-                ...(disabled ? { disabled: true } : {}),
-              };
-              if (extra && typeof extra === "object" && !Array.isArray(extra)) {
-                return { ...base, ...(extra as Record<string, unknown>) };
-              }
-              return extra !== undefined ? { ...base, value: extra } : base;
-            },
+            data: () =>
+              withFeedbackData(
+                {
+                  label,
+                  count,
+                  ready: interactive,
+                  ...(activeShuffle ? { shuffling: true } : {}),
+                  ...(disabled ? { disabled: true } : {}),
+                },
+                feedbackData,
+              ),
           }
         : null,
     )}
@@ -115,11 +112,7 @@
       {#if back}
         {@render back()}
       {:else}
-        {#if emblem}
-          <span class="emblem" aria-hidden="true">{@render emblem()}</span>
-        {:else}
-          <span class="emblem" aria-hidden="true">✦</span>
-        {/if}
+        <span class="emblem" aria-hidden="true">{#if emblem}{@render emblem()}{:else}✦{/if}</span>
         <span class="label">{label}</span>
         <strong class="count">{count}</strong>
       {/if}

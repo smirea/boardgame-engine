@@ -5,7 +5,7 @@
   import { anchoredTopLayer } from "../browser/top-layer.ts";
   import { previewRegion } from "../browser/touch-preview.ts";
   import { keepViewState } from "./context.ts";
-  import { pingableFromComponent } from "./pingable.ts";
+  import { pingableFromComponent, withFeedbackData } from "./pingable.ts";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
     name?: string;
@@ -78,18 +78,15 @@
             fallback: pingFallback,
             name: feedbackName ?? (title || label || name),
             source: feedbackSource,
-            data: () => {
-              const extra = feedbackData?.();
-              const base = {
-                ...(name ? { name } : {}),
-                label,
-                open,
-              };
-              if (extra && typeof extra === "object" && !Array.isArray(extra)) {
-                return { ...base, ...(extra as Record<string, unknown>) };
-              }
-              return extra !== undefined ? { ...base, value: extra } : base;
-            },
+            data: () =>
+              withFeedbackData(
+                {
+                  ...(name ? { name } : {}),
+                  label,
+                  open,
+                },
+                feedbackData,
+              ),
           }
         : null,
     ),

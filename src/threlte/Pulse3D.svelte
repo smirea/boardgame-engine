@@ -4,15 +4,7 @@
   import { cubicOut } from "svelte/easing";
   import { Tween } from "svelte/motion";
   import type { Point2D } from "../core/sketch.ts";
-
-  type Props = {
-    at: Point2D;
-    color: string;
-    size?: number;
-    duration?: number;
-    delay?: number;
-    elevation?: number;
-  };
+  import type { Pulse3DProps } from "./Pulse3D.svelte.d.ts";
 
   let {
     at,
@@ -21,7 +13,7 @@
     duration = 1200,
     delay = 0,
     elevation = 0.7,
-  }: Props = $props();
+  }: Pulse3DProps = $props();
 
   const { invalidate } = useThrelte();
   const progress = new Tween(0, { easing: cubicOut });

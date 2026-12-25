@@ -1,35 +1,9 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { VoteChoice, Voter } from "../core/table.ts";
-  import { pingableFromComponent } from "./pingable.ts";
+  import { pingableFromComponent, withFeedbackData } from "./pingable.ts";
   import VoteButton from "./VoteButton.svelte";
-
-  type Props = {
-    stamp?: string;
-    headline: string;
-    detail: string;
-    yesLabel?: string;
-    yesCaption?: string;
-    noLabel?: string;
-    noCaption?: string;
-    yesVoters: readonly Voter[];
-    noVoters: readonly Voter[];
-    waiting: readonly string[];
-    myVote: VoteChoice | null;
-    hasNo: boolean;
-    canVote?: boolean;
-    canWithdraw?: boolean;
-    withdrawLabel?: string;
-    onvote: (choice: VoteChoice | null) => void;
-    onwithdraw?: () => void;
-    ping?: string;
-    pingFallback?: string | readonly string[];
-    feedbackName?: string;
-    feedbackSource?: string;
-    feedbackData?: () => unknown;
-    testid?: string;
-    voterList?: Snippet<[readonly Voter[], VoteChoice]>;
-  };
+  import type { UndoTribunalProps } from "./UndoTribunal.svelte.d.ts";
 
   let {
     stamp = "Undo request",
@@ -56,7 +30,7 @@
     feedbackData,
     testid = "undo-vote",
     voterList,
-  }: Props = $props();
+  }: UndoTribunalProps = $props();
 
   function cast(choice: VoteChoice) {
     onvote(myVote === choice ? null : choice);
@@ -74,14 +48,7 @@
           fallback: pingFallback,
           name: feedbackName,
           source: feedbackSource,
-          data: () => {
-            const extra = feedbackData?.();
-            const base = { headline, myVote, hasNo, waiting };
-            if (extra && typeof extra === "object" && !Array.isArray(extra)) {
-              return { ...base, ...(extra as Record<string, unknown>) };
-            }
-            return extra !== undefined ? { ...base, value: extra } : base;
-          },
+          data: () => withFeedbackData({ headline, myVote, hasNo, waiting }, feedbackData),
         }
       : null,
   )}
