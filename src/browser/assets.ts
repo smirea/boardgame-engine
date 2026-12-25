@@ -37,7 +37,9 @@ export function imageAsset(
           return;
         }
         const img = new Image();
-        if (options?.crossOrigin !== undefined) img.crossOrigin = options.crossOrigin;
+        if (options?.crossOrigin !== undefined) {
+          img.crossOrigin = options.crossOrigin as HTMLImageElement["crossOrigin"];
+        }
         const onAbort = () => {
           img.src = "";
           reject(new DOMException("Asset load aborted", "AbortError"));
