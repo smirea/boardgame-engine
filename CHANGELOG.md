@@ -1,5 +1,12 @@
 # @stefan.inc/boardgame-engine
 
+## 0.6.5
+
+### Patch Changes
+
+- 73b75e3: Typecheck `imageAsset`'s `crossOrigin` under Bun 1.5.
+- 79960b5: Internal cleanup with no API change: shared helpers replace repeated code in the lobby, asset loaders, ping data, camera fitting, the Vite preprocessor and the Svelte and Threlte components.
+
 ## 0.6.4
 
 ### Patch Changes
