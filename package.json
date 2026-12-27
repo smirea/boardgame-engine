@@ -52,6 +52,7 @@
     "access": "public"
   },
   "dependencies": {
+    "clipper2-ts": "^3.0.0",
     "immer": "^11.2.10"
   },
   "peerDependencies": {

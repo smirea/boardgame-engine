@@ -117,7 +117,7 @@
         <strong class="count">{count}</strong>
       {/if}
       {#if interactive}
-        <Beacon turns={beaconTurns} gap="0.3rem" />
+        <Beacon shape="box" preset="nextAction" turns={beaconTurns} radius={8} />
       {/if}
     </span>
   </button>

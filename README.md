@@ -47,6 +47,21 @@ Ships TypeScript and Svelte 5 source directly with zero build step and cleanly s
 - **Drop-in components (with `.svelte.d.ts` declarations):** `AnchoredPopover` (headless Top Layer popover with hover, touch hold, focus, interactive content and pinning), `GameLobby` (name-first open multiplayer lobby with live game list, optional per-room passwords, browser-local saved games library, and collaborative background drawing), `DeckPile` (with two-half riffle shuffle animation), `UiPings` (optional `border` snippet for game-specific feedback), `SketchOverlay2D`, `Beacon`, `VoteButton` (extensible via `--bge-vote-*` tokens and `showCheck`), `Scrim` (optional `restoreFocus`/`focusSelector`), `HandFan`, `CardSpread`, `TopTip` (optional `topLayer`), `Announcements`, `CloseButton` (extensible via `--bge-close-*` tokens), `HotkeysModal`, `CrashScreen`, `TurnInterlude`, `ReplayTransport`, `ReplayBubble`, `ReplayCaption`, `TrailerWorkbench`. Pingable components (`DeckPile`, `HandFan`, `CardSpread`, `TopTip`, `VoteButton`, `TrailerWorkbench`) automatically emit rich Feedback Engine nodes whenever ping targets are provided.
 - **Shared Token Contract:** Every Svelte component reads `--bge-<component>-*` overrides first, then semantic role tokens (`--font-size-label`, `--font-size-telemetry`, `--font-size-control`, `--font-size-body`, `--font-size-card-title`, `--font-size-sheet-title`, `--font-size-overlay-title`, `--font-size-display`, `--font-size-poster`, `--surface-*`, `--ink-*`, `--border-*`, `--signal-*`, `--duration-fast`, `--ease-mechanical`), then legacy fallbacks. Games define their semantic tokens once and extend components cleanly without `:global()` hacks or local cloning.
 
+#### `Beacon`: highlights
+
+Put it inside a positioned element that lets it overflow. It draws a glowing outline with a light that runs around it, loops until you remove it, pauses with `bindWindowActivity` and stands still under reduced motion.
+
+```svelte
+<Beacon shape="box" preset="nextAction" />
+<Beacon preset="activePlayer" />
+<Beacon shape={beaconPolygon([[25, 0], [75, 0], [100, 50], [75, 100], [25, 100], [0, 50]])} preset={situations.target} />
+<Beacon targets={[badge, label, token]} />
+```
+
+- **Situations:** `beaconPresets` has `nextAction`, `availableAction`, `urgentAction`, `selected`, `rehearsal`, `activePlayer`, `tablePing` and `interfacePing`. Keep a game's own in one record of `BeaconTreatment` and pass them as `preset`.
+- **Outlines:** `circle`, `ellipse`, `box`, `bar`, any closed path (`beaconPath`, `beaconPolygon`), or one outline around several elements (`targets`).
+- **Colors:** `--bge-beacon-{attention,info,accent,danger,warn,muted}` for the tones, `--bge-beacon-edge` for the dark rim and `--bge-beacon-glint` for the moving light. They fall back to the semantic tokens.
+
 ### `@stefan.inc/boardgame-engine/feedback` & `/vite` (Optional `@stefan.inc/feedback-engine` integration)
 
 - `./feedback`: `setupTabletopFeedback` (starts `@stefan.inc/feedback-engine` and automatically connects all pingable elements, with optional `ping.nameOf` / `ping.dataOf` game-state resolvers) and a drop-in `feedback` attachment that protects explicit Feedback tags from DOM observation.

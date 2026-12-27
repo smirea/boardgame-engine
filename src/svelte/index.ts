@@ -70,6 +70,28 @@ export type { DrawingLayer, MapPingView, RemoteCursorView, UiPingView } from "..
 export { default as AnchoredPopover } from "./AnchoredPopover.svelte";
 export { default as Announcements } from "./Announcements.svelte";
 export { default as Beacon } from "./Beacon.svelte";
+export type { BeaconProps } from "./Beacon.svelte.d.ts";
+export {
+  beaconDefaults,
+  beaconIntents,
+  beaconMotions,
+  beaconPath,
+  beaconPerimeter,
+  beaconPolygon,
+  beaconPresets,
+  beaconTones,
+  traceElements,
+} from "./beacon.ts";
+export type {
+  BeaconIntent,
+  BeaconMotion,
+  BeaconPath,
+  BeaconPreset,
+  BeaconShape,
+  BeaconTarget,
+  BeaconTone,
+  BeaconTreatment,
+} from "./beacon.ts";
 export { default as CardSpread } from "./CardSpread.svelte";
 export { default as CloseButton } from "./CloseButton.svelte";
 export { default as CrashScreen } from "./CrashScreen.svelte";

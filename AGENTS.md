@@ -10,7 +10,7 @@
 
 - Runtime: Bun for tooling; core runs anywhere ESNext runs, browser/Svelte/Three/Threlte run in browsers
 - Language: TypeScript & Svelte 5, shipped as source with no build step
-- Runtime dependency: `immer` (core Effect Stack only)
+- Runtime dependencies: `immer` (core Effect Stack only) and `clipper2-ts` (`Beacon` outlines in `./svelte` only)
 - Linting: Oxlint
 - Git Hooks: Lefthook
 
